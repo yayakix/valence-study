@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDeck } from "@/hooks/useDeck";
 import { cn } from "@/lib/utils";
@@ -30,6 +31,12 @@ export function DeckStudy({ deckId }: { deckId: string }) {
     startRound();
   }, [tab, ready, active, lastSummary, startRound, dismissSummary]);
 
+  const currentPromptIds = api.progress?.promptIds;
+  const showDirection = deckId === "beginner-german";
+  const directions = [
+    ...api.deck.prompts.map((prompt) => ({ label: prompt.label, ids: [prompt.id] })),
+    { label: "Mixed", ids: api.deck.prompts.map((prompt) => prompt.id) },
+  ];
   const label = active?.session.mode === "review" ? "Due for review" : api.rangeLabel;
 
   const flashcards = (
@@ -50,7 +57,29 @@ export function DeckStudy({ deckId }: { deckId: string }) {
           </button>
         </div>
 
-        {pickerOpen && ready && <DeckRangePicker api={api} onDone={() => setPickerOpen(false)} />}
+        {pickerOpen && ready && (
+          <DeckRangePicker api={api} showCardTypes={!showDirection} onDone={() => setPickerOpen(false)} />
+        )}
+
+        {showDirection && ready && currentPromptIds && (
+          <div role="group" aria-label="Card direction" className="flex flex-wrap gap-1.5">
+            {directions.map(({ label, ids }) => {
+              const selected = currentPromptIds.length === ids.length && ids.every((id) => currentPromptIds.includes(id));
+              return (
+                <Button
+                  key={label}
+                  type="button"
+                  size="sm"
+                  variant={selected ? "default" : "outline"}
+                  aria-pressed={selected}
+                  onClick={() => { if (!selected) api.setPrompts(ids); }}
+                >
+                  {label}
+                </Button>
+              );
+            })}
+          </div>
+        )}
 
         {active ? (
           <DeckSession key={active.session.id} api={api} active={active} />

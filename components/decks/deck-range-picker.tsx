@@ -11,7 +11,15 @@ const chip =
   "flex h-9 touch-manipulation items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors hover:bg-muted";
 const chipOn = "border-primary bg-primary text-primary-foreground hover:bg-primary/90";
 
-export function DeckRangePicker({ api, onDone }: { api: DeckApi; onDone: () => void }) {
+export function DeckRangePicker({
+  api,
+  onDone,
+  showCardTypes = true,
+}: {
+  api: DeckApi;
+  onDone: () => void;
+  showCardTypes?: boolean;
+}) {
   const { deck, sections, range, progress } = api;
   if (!progress) return null;
   const last = deck.items.length - 1;
@@ -84,26 +92,28 @@ export function DeckRangePicker({ api, onDone }: { api: DeckApi; onDone: () => v
         </div>
       </div>
 
-      <div className="space-y-2">
-        <div className="text-xs font-medium text-muted-foreground">Cards</div>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Card types">
-          {deck.prompts.map((prompt) => {
-            const on = progress.promptIds.includes(prompt.id);
-            return (
-              <button
-                key={prompt.id}
-                type="button"
-                aria-pressed={on}
-                onClick={() => togglePrompt(prompt.id)}
-                className={cn(chip, on && "border-primary/40 bg-accent")}
-              >
-                {on && <Check className="size-3.5" />}
-                {prompt.label}
-              </button>
-            );
-          })}
+      {showCardTypes && (
+        <div className="space-y-2">
+          <div className="text-xs font-medium text-muted-foreground">Cards</div>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Card types">
+            {deck.prompts.map((prompt) => {
+              const on = progress.promptIds.includes(prompt.id);
+              return (
+                <button
+                  key={prompt.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => togglePrompt(prompt.id)}
+                  className={cn(chip, on && "border-primary/40 bg-accent")}
+                >
+                  {on && <Check className="size-3.5" />}
+                  {prompt.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       <Button className="w-full" variant="secondary" onClick={onDone}>
         Done
