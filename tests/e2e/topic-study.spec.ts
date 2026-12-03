@@ -66,8 +66,6 @@ test("German flashcards are ready to tap on a short mobile screen", async ({ pag
   const navBounds = await page.getByRole("navigation", { name: "Main", exact: true }).boundingBox();
   expect(answerBounds!.y + answerBounds!.height).toBeLessThanOrEqual(navBounds!.y);
 
-  const moreTopics = page.getByRole("navigation", { name: "More to learn" });
-  await expect(moreTopics.getByRole("link").first()).toBeVisible();
   const horizontalOverflow = () => page.evaluate(() =>
     document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );

@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { LoadingState } from "@/components/common/loading-state";
 import { DeckStudy } from "@/components/decks/deck-study";
 import { DECKS, getDeck } from "@/data/decks";
-import { ArrowRight } from "lucide-react";
 
 export function generateStaticParams() {
   return DECKS.map((deck) => ({ deck: deck.id }));
@@ -54,48 +53,6 @@ async function TopicContent({ params }: { params: PageProps<"/topics/[deck]">["p
       </div>
 
       <DeckStudy deckId={deck.id} />
-
-      <section aria-labelledby="deck-examples" className="mt-12 space-y-3">
-        <h2 id="deck-examples" className="text-lg font-semibold">{deck.shortTitle} examples</h2>
-        <ul className="grid grid-cols-1 gap-2 text-sm wrap-anywhere sm:grid-cols-3">
-          {deck.items.slice(0, 3).map((item) => (
-            <li key={item.id} className="rounded-lg border bg-card p-3">
-              {deck.fields.map((field, index) => (
-                <span key={field.id} lang={field.speechLanguage} className={index === 0 ? "block font-medium" : "block text-muted-foreground"}>
-                  {item.fields[field.id]}
-                </span>
-              ))}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <nav aria-labelledby="more-topics" className="mt-12">
-        <h2 id="more-topics" className="mb-3 text-lg font-semibold">
-          More to learn
-        </h2>
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {[
-            { href: "/blank-table", title: "Periodic table", body: "Blank table quiz, number drill, and flashcards" },
-            ...DECKS.filter((other) => other.id !== deck.id).map((other) => ({
-              href: `/topics/${other.id}`,
-              title: other.title,
-              body: other.description,
-            })),
-            { href: "/", title: "All topics", body: "See everything you can study" },
-          ].map((link) => (
-            <li key={link.href}>
-              <Link href={link.href} className="flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-muted">
-                <span className="min-w-0 flex-1 wrap-anywhere">
-                  <span className="block font-medium">{link.title}</span>
-                  <span className="block text-sm text-muted-foreground">{link.body}</span>
-                </span>
-                <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </>
   );
 }

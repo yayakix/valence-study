@@ -1,6 +1,8 @@
-import type { Deck } from "@/domain/decks/types";
+import type { Deck, DeckItemKind } from "@/domain/decks/types";
 
-const ENTRIES = [
+type SpanishEntry = readonly [id: string, spanish: string, english: string, kind: DeckItemKind];
+
+const ENTRIES: readonly SpanishEntry[] = [
   ["hello", "Hola.", "Hello.", "word"],
   ["good-morning", "Buenos días.", "Good morning.", "phrase"],
   ["thank-you", "Gracias.", "Thank you.", "word"],
@@ -31,16 +33,79 @@ const ENTRIES = [
   ["dont-understand", "No entiendo.", "I don’t understand.", "phrase"],
   ["speak-spanish", "Hablo un poco de español.", "I speak a little Spanish.", "phrase"],
   ["repeat", "¿Puedes repetir?", "Can you repeat that? (informal)", "phrase"],
-] as const;
+
+  // Family, drinks, and plans
+  ["husband", "el esposo / el marido", "husband", "word"],
+  ["wife", "la esposa", "wife", "word"],
+  ["my-husband", "mi esposo", "my husband", "phrase"],
+  ["my-wife", "mi esposa", "my wife", "phrase"],
+  ["beer", "la cerveza", "beer", "word"],
+  ["soda", "el refresco", "soda / soft drink", "word"],
+  ["sodas", "los refrescos", "sodas / soft drinks", "word"],
+  ["tomar", "tomar", "to drink / to have (a drink)", "word"],
+  ["have-beers", "tomar cervezas", "to have beers", "phrase"],
+  ["going-for-drinks", "Vamos a tomar algo.", "We’re going to have something to drink.", "phrase"],
+  ["going-for-beers", "Vamos a tomar unas cervezas.", "We’re going to have some beers.", "phrase"],
+  ["have-a-soda", "¿Quiere tomar un refresco?", "Would you like a soda? (formal)", "phrase"],
+
+  // Prices and time
+  ["how-much-plural", "¿Cuánto cuestan?", "How much do they cost?", "phrase"],
+  ["costs-fifty", "Cuesta cincuenta pesos.", "It costs fifty pesos.", "phrase"],
+  ["two-beers-price", "¿Cuánto cuestan dos cervezas?", "How much do two beers cost?", "phrase"],
+  ["too-much", "demasiado", "too much / excessively", "word"],
+  ["costs-too-much", "Cuesta demasiado.", "It costs too much.", "phrase"],
+  ["too-early", "demasiado temprano", "too early", "phrase"],
+  ["too-late", "demasiado tarde", "too late", "phrase"],
+  ["it-is-too-early", "Es demasiado temprano.", "It’s too early.", "phrase"],
+  ["it-is-too-late", "Es demasiado tarde.", "It’s too late.", "phrase"],
+
+  // Can and have
+  ["can", "poder", "to be able to", "word"],
+  ["i-can", "puedo", "I can", "word"],
+  ["we-can", "podemos", "we can", "word"],
+  ["can-we", "¿Podemos…?", "Can we…?", "phrase"],
+  ["can-you-formal", "¿Puede…?", "Can you…? (formal)", "phrase"],
+  ["can-you-informal", "¿Puedes…?", "Can you…? (informal)", "phrase"],
+  ["can-we-have-a-beer", "¿Podemos tomar una cerveza?", "Can we have a beer?", "phrase"],
+  ["have", "tener", "to have (possess)", "word"],
+  ["i-have", "tengo", "I have (possess)", "word"],
+  ["we-have", "tenemos", "we have (possess)", "word"],
+  ["do-we-have", "¿Tenemos…?", "Do we have…?", "phrase"],
+  ["do-you-have-formal", "¿Tiene…?", "Do you have…? (formal)", "phrase"],
+  ["do-you-have-informal", "¿Tienes…?", "Do you have…? (informal)", "phrase"],
+  ["do-you-have-sodas", "¿Tiene refrescos?", "Do you have sodas? (formal)", "phrase"],
+  ["have-we-paid", "¿Hemos pagado?", "Have we paid?", "phrase"],
+  ["have-you-paid", "¿Ha pagado?", "Have you paid? (formal)", "phrase"],
+  ["we-have-paid", "Hemos pagado.", "We have paid.", "phrase"],
+];
+
+const NUMBERS_TO_29 = [
+  "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve",
+  "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve",
+  "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve",
+];
+
+const TENS_FROM_30 = ["treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];
+
+const NUMBER_ENTRIES: SpanishEntry[] = [
+  ...NUMBERS_TO_29.map((word, value): SpanishEntry => [`number-${value}`, word, String(value), "word"]),
+  ...TENS_FROM_30.flatMap((ten, index) =>
+    NUMBERS_TO_29.slice(0, 10).map((ones, digit): SpanishEntry => {
+      const value = (index + 3) * 10 + digit;
+      return [`number-${value}`, digit === 0 ? ten : `${ten} y ${ones}`, String(value), "word"];
+    }),
+  ),
+  ["number-100", "cien", "100", "word"],
+];
 
 export const SPANISH_DECK: Deck = {
   id: "beginner-spanish",
   title: "Beginner Spanish",
   shortTitle: "Spanish",
   itemNoun: "words and phrases",
-  description: "Memorize 30 beginner Spanish words and phrases for greetings, ordering food, and asking for directions.",
+  description: "Practice greetings, drinks, prices, numbers through 100, and everyday conversations in Spanish.",
   fields: [
-    { id: "spanish", label: "Spanish", speechLanguage: "es-ES" },
+    { id: "spanish", label: "Spanish", speechLanguage: "es-MX" },
     { id: "english", label: "English", vocabularyVisibility: "hidden" },
   ],
   prompts: [
@@ -48,7 +113,7 @@ export const SPANISH_DECK: Deck = {
     { id: "spanish-to-english", from: "spanish", to: "english", label: "Spanish → English", shortLabel: "S → E", question: "What does this mean?" },
   ],
   sectionSize: 10,
-  items: ENTRIES.map(([id, spanish, english, kind]) => ({
+  items: [...ENTRIES, ...NUMBER_ENTRIES].map(([id, spanish, english, kind]) => ({
     id,
     kind,
     fields: { spanish, english },
