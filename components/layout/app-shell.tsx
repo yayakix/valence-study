@@ -2,20 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Grid3x3, Hash, LayoutDashboard, Layers, Library } from "lucide-react";
+import { BarChart3, Grid3x3, Hash, Layers, Library } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { href: "/", label: "Blank table", icon: Hash },
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/", label: "Topics", icon: Library },
+  { href: "/blank-table", label: "Blank table", icon: Hash },
   { href: "/study", label: "Study", icon: Layers },
   { href: "/periodic-table", label: "Table", icon: Grid3x3 },
-  { href: "/topics", label: "Topics", icon: Library },
   { href: "/progress", label: "Progress", icon: BarChart3 },
 ] as const;
 
 function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+  return href === "/" ? pathname === "/" || pathname.startsWith("/topics/") : pathname.startsWith(href);
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -58,7 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
       >
-        <ul className="grid grid-cols-6">
+        <ul className="grid grid-cols-5">
           {NAV.map(({ href, label, icon: Icon }) => (
             <li key={href}>
               <Link

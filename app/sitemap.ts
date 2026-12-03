@@ -9,7 +9,7 @@ const PAGES: { path: string; priority: number }[] = [
   { path: "/periodic-table", priority: 0.9 },
   { path: "/study", priority: 0.8 },
   { path: "/elements", priority: 0.8 },
-  { path: "/topics", priority: 0.8 },
+  { path: "/blank-table", priority: 0.9 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   async redirects() {
-    return [{ source: "/blank-table", destination: "/", permanent: true }];
+    return [{ source: "/topics", destination: "/", permanent: true }];
   },
   turbopack: {
     rules: {

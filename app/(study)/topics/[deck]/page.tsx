@@ -36,7 +36,7 @@ async function TopicContent({ params }: { params: PageProps<"/topics/[deck]">["p
   return (
     <>
       <nav aria-label="Breadcrumb" className="mb-2 text-sm text-muted-foreground">
-        <Link href="/topics" className="hover:text-foreground hover:underline">
+        <Link href="/" className="hover:text-foreground hover:underline">
           Topics
         </Link>
         <span aria-hidden> / </span>
@@ -85,13 +85,13 @@ async function TopicContent({ params }: { params: PageProps<"/topics/[deck]">["p
         </h2>
         <ul className="grid gap-2 sm:grid-cols-2">
           {[
-            { href: "/", title: "Periodic table", body: "Blank table quiz, number drill, and flashcards" },
+            { href: "/blank-table", title: "Periodic table", body: "Blank table quiz, number drill, and flashcards" },
             ...DECKS.filter((other) => other.id !== deck.id).map((other) => ({
               href: `/topics/${other.id}`,
               title: other.title,
               body: other.description,
             })),
-            { href: "/topics", title: "All topics", body: "See everything you can study" },
+            { href: "/", title: "All topics", body: "See everything you can study" },
           ].map((link) => (
             <li key={link.href}>
               <Link href={link.href} className="flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-muted">
