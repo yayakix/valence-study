@@ -1,5 +1,5 @@
-# Valence: periodic table study
-
+[# Valence: periodic table study
+](https://valencestudy.netlify.app/)
 Valence is a personal study app for learning all 118 elements with flashcards. You learn the table ten elements at a time. Each section unlocks once you've mastered the one before it. Spaced repetition brings cards back right before you'd forget them, and cumulative reviews keep earlier sections fresh.
 
 ## Features
