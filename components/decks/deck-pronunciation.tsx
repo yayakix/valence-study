@@ -9,10 +9,12 @@ let activeSpeech: SpeechSynthesisUtterance | null = null;
 
 export function DeckPronunciation({
   text,
+  language,
   compact = false,
   buttonRef,
 }: {
   text: string;
+  language: string;
   compact?: boolean;
   buttonRef?: Ref<HTMLButtonElement>;
 }) {
@@ -23,7 +25,7 @@ export function DeckPronunciation({
       activeSpeech = null;
       window.speechSynthesis.cancel();
     }
-  }, [text]);
+  }, [language, text]);
 
   function play() {
     const synthesis = window.speechSynthesis;
@@ -33,10 +35,11 @@ export function DeckPronunciation({
     }
 
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "de-DE";
+    utterance.lang = language;
     utterance.rate = 0.8;
-    const voices = synthesis.getVoices().filter((voice) => /^de(?:-|$)/i.test(voice.lang));
-    utterance.voice = voices.find((voice) => voice.lang === "de-DE") ?? voices[0] ?? null;
+    const baseLanguage = language.toLowerCase().split("-")[0];
+    const voices = synthesis.getVoices().filter((voice) => voice.lang.toLowerCase().split("-")[0] === baseLanguage);
+    utterance.voice = voices.find((voice) => voice.lang.toLowerCase() === language.toLowerCase()) ?? voices[0] ?? null;
     function complete() {
       if (activeSpeech === utterance) activeSpeech = null;
       if (ownedSpeech.current === utterance) ownedSpeech.current = null;
@@ -45,7 +48,7 @@ export function DeckPronunciation({
     utterance.onerror = ({ error }) => {
       complete();
       if (error !== "canceled" && error !== "interrupted") {
-        toast.error("German audio couldn’t play. Check whether your device has a German voice.");
+        toast.error("Audio couldn’t play. Check whether your device has a voice for this language.");
       }
     };
 

@@ -145,7 +145,7 @@ export function createDeckController(deps: DeckControllerDeps) {
     moveItem(deckId: string, itemId: string, targetId: string): void {
       const deck = getDeck(deckId);
       const { progress } = stateOf(deckId);
-      if (!deck?.reorderable || !progress || itemId === targetId) return;
+      if (!deck || !progress || itemId === targetId) return;
       const itemOrder = deckWithItemOrder(deck, progress.itemOrder).items.map((item) => item.id);
       const source = itemOrder.indexOf(itemId);
       const target = itemOrder.indexOf(targetId);

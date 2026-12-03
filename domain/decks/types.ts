@@ -3,6 +3,8 @@ import type { CardReviewState, SessionSummary, StudySession } from "@/domain/stu
 export interface DeckField {
   id: string;
   label: string;
+  speechLanguage?: string;
+  vocabularyVisibility?: "visible" | "hidden";
 }
 
 /** One card type: show `from`, recall `to`. */
@@ -32,13 +34,12 @@ export interface Deck {
   description: string;
   fields: readonly DeckField[];
   prompts: readonly DeckPrompt[];
-  /** Field used to name sections, e.g. "A–J". */
-  sectionLabelField: string;
+  /** Field used to name sections, e.g. "A–J". Defaults to item position. */
+  sectionLabelField?: string;
   /** Optional field shown under the answer for extra context. */
   detailField?: string;
   items: readonly DeckItem[];
   sectionSize: number;
-  reorderable?: boolean;
 }
 
 export interface DeckRange {

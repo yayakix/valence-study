@@ -61,9 +61,10 @@ export function DeckSession({ api, active }: { api: DeckApi; active: NonNullable
   });
 
   if (!card) return null;
-  const german = card.prompt.from === "german"
-    ? card.front
-    : revealed && card.prompt.to === "german" ? card.answer : null;
+  const frontLanguage = api.deck.fields.find(({ id }) => id === card.prompt.from)?.speechLanguage;
+  const answerLanguage = api.deck.fields.find(({ id }) => id === card.prompt.to)?.speechLanguage;
+  const speechLanguage = frontLanguage ?? (revealed ? answerLanguage : undefined);
+  const speechText = frontLanguage ? card.front : card.answer;
 
   return (
     <div ref={sessionRef} className="flex flex-col gap-4">
@@ -84,9 +85,9 @@ export function DeckSession({ api, active }: { api: DeckApi; active: NonNullable
         onNext={next}
         isRepeat={!reviewing && active.isRepeat}
       />
-      {german && (
+      {speechLanguage && (
         <div className="flex justify-center">
-          <DeckPronunciation key={position} text={german} buttonRef={listenRef} />
+          <DeckPronunciation key={position} text={speechText} language={speechLanguage} buttonRef={listenRef} />
         </div>
       )}
       {reviewing ? (
@@ -109,7 +110,7 @@ export function DeckSession({ api, active }: { api: DeckApi; active: NonNullable
         </Button>
       )}
       <p className="hidden text-center text-xs text-muted-foreground sm:block">
-        ← goes back · → flips, then advances{german && " · L to listen"} · X if you missed it
+        ← goes back · → flips, then advances{speechLanguage && " · L to listen"} · X if you missed it
       </p>
     </div>
   );

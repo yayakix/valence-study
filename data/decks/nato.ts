@@ -38,8 +38,8 @@ export const NATO_DECK: Deck = {
   description: "The spelling alphabet used by pilots, the military, and call centers: A is Alfa, B is Bravo, and so on.",
   fields: [
     { id: "letter", label: "Letter" },
-    { id: "word", label: "Code word" },
-    { id: "pronunciation", label: "Pronunciation" },
+    { id: "word", label: "Code word", speechLanguage: "en-US", vocabularyVisibility: "visible" },
+    { id: "pronunciation", label: "Pronunciation", vocabularyVisibility: "visible" },
   ],
   prompts: [
     { id: "letter-to-word", from: "letter", to: "word", label: "Letter → code word", question: "Code word for" },

@@ -2,7 +2,7 @@ import { shuffle, type RandomSource } from "@/domain/shared/random";
 import { cardMasteryLevel, summarizeMastery } from "@/domain/study/mastery.service";
 import { isDue, scheduleReview } from "@/domain/study/spaced-repetition.service";
 import type { MasterySummary, RecallRating } from "@/domain/study/types";
-import { deckCardIds, deckSections } from "./deck.service";
+import { deckCardIds, deckItemLabel, deckSections } from "./deck.service";
 import { DECK_RULES, type Deck, type DeckCardId, type DeckProgress, type DeckRange, type DeckSection } from "./types";
 
 export function createInitialDeckProgress(deck: Deck, now: number): DeckProgress {
@@ -52,7 +52,7 @@ export function rangeItemIds(deck: Deck, range: DeckRange | null): string[] {
 }
 
 export function rangeLabel(deck: Deck, range: DeckRange | null): string {
-  const label = (index: number) => deck.items[index]?.fields[deck.sectionLabelField] ?? "";
+  const label = (index: number) => deckItemLabel(deck, index);
   if (!range) return `All ${deck.items.length} ${deck.itemNoun}`;
   if (range.start === range.end) return label(range.start);
   return `${label(range.start)}–${label(range.end)}`;

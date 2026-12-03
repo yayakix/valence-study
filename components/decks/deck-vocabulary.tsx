@@ -81,7 +81,7 @@ export function DeckVocabulary({ api, onPractice }: { api: ReturnType<typeof use
       <p className="text-sm text-muted-foreground">
         {reorder ? "Drag a row or use its arrows to change the practice order." : "Check entries to build a quick set. Switch to Deck order to reorder them."}
       </p>
-      <div className="overflow-hidden rounded-xl border bg-card">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full text-left text-sm">
           <thead className="bg-muted/50">
             <tr>

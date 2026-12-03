@@ -11,28 +11,28 @@ export function parseDeckCardId(id: DeckCardId): { itemId: string; promptId: str
 
 /** Applies saved positions while keeping card identities stable. New items go at the end. */
 export function deckWithItemOrder(deck: Deck, order?: readonly string[]): Deck {
-  if (!deck.reorderable || !order?.length) return deck;
+  if (!order?.length) return deck;
   const byId = new Map(deck.items.map((item) => [item.id, item]));
   const ids = new Set([...order, ...byId.keys()]);
   const items = [...ids].flatMap((id) => {
     const item = byId.get(id);
     return item ? [item] : [];
   });
-  return {
-    ...deck,
-    items: items.map((item, index) => ({
-      ...item,
-      fields: { ...item.fields, [deck.sectionLabelField]: String(index + 1) },
-    })),
-  };
+  return { ...deck, items };
+}
+
+export function deckItemLabel(deck: Deck, index: number): string {
+  const item = deck.items[index];
+  if (!item) return "";
+  return (deck.sectionLabelField && item.fields[deck.sectionLabelField]) || String(index + 1);
 }
 
 export function deckSections(deck: Deck): DeckSection[] {
   const sections: DeckSection[] = [];
   for (let start = 0; start < deck.items.length; start += deck.sectionSize) {
     const items = deck.items.slice(start, start + deck.sectionSize);
-    const first = items[0]!.fields[deck.sectionLabelField];
-    const last = items.at(-1)!.fields[deck.sectionLabelField];
+    const first = deckItemLabel(deck, start);
+    const last = deckItemLabel(deck, start + items.length - 1);
     sections.push({
       id: sections.length + 1,
       title: first === last ? String(first) : `${first}–${last}`,
@@ -78,7 +78,7 @@ export function validateDeck(deck: Deck): string[] {
     if (prompt.id.includes(":")) problems.push(`Prompt id "${prompt.id}" contains ":"`);
     if (!fieldIds.has(prompt.from) || !fieldIds.has(prompt.to)) problems.push(`Prompt "${prompt.id}" uses unknown fields`);
   }
-  if (!fieldIds.has(deck.sectionLabelField)) problems.push("Unknown section label field");
+  if (deck.sectionLabelField && !fieldIds.has(deck.sectionLabelField)) problems.push("Unknown section label field");
   if (deck.prompts.length === 0) problems.push("Deck has no prompts");
   if (deck.items.length === 0) problems.push("Deck has no items");
   return problems;

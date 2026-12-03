@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { deckItemLabel } from "@/domain/decks/deck.service";
 import type { useDeck } from "@/hooks/useDeck";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +23,7 @@ export function DeckRangePicker({
   const last = deck.items.length - 1;
   const start = range?.start ?? 0;
   const end = range?.end ?? last;
-  const label = (index: number) => deck.items[index]!.fields[deck.sectionLabelField];
+  const label = (index: number) => deckItemLabel(deck, index);
   const all = !progress.selectedItemIds && range === null;
 
   return (

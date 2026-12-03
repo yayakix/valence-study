@@ -74,20 +74,17 @@ export const GERMAN_DECK: Deck = {
   itemNoun: "words and phrases",
   description: "Practice greetings, introductions, directions, and making plans in German.",
   fields: [
-    { id: "number", label: "#" },
-    { id: "german", label: "German" },
-    { id: "english", label: "English" },
+    { id: "german", label: "German", speechLanguage: "de-DE" },
+    { id: "english", label: "English", vocabularyVisibility: "hidden" },
   ],
   prompts: [
     { id: "english-to-german", from: "english", to: "german", label: "English → German", question: "Say it in German" },
     { id: "german-to-english", from: "german", to: "english", label: "German → English", question: "What does this mean?" },
   ],
-  sectionLabelField: "number",
   sectionSize: 10,
-  reorderable: true,
-  items: ENTRIES.map(([id, german, english, kind], index) => ({
+  items: ENTRIES.map(([id, german, english, kind]) => ({
     id,
     kind,
-    fields: { number: String(index + 1), german, english },
+    fields: { german, english },
   })),
 };

@@ -76,8 +76,6 @@ export function DeckStudy({ deckId }: { deckId: string }) {
     </div>
   );
 
-  if (!api.deck.reorderable) return flashcards;
-
   return (
     <Tabs value={tab} onValueChange={setTab} className="gap-5">
       <TabsList aria-label="Study views">
