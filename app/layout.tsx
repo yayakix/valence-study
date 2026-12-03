@@ -25,7 +25,9 @@ export const metadata: Metadata = {
   description: SITE.description,
   applicationName: SITE.name,
   category: "education",
-  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || "M2gleYuEGtiBZAOvAEQolnRoJ_UZb4nXzX8jsJsBYwQ",
+  },
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
