@@ -67,12 +67,15 @@ export function DeckSession({ api, active }: { api: DeckApi; active: NonNullable
   const speechText = frontLanguage ? card.front : card.answer;
 
   return (
-    <div ref={sessionRef} className="flex flex-col gap-4">
+    <div ref={sessionRef} className="flex flex-col gap-2 sm:gap-4">
       <Progress value={progress.ratio * 100} aria-label="Round progress" className="h-1" />
       <div className="flex items-center justify-between gap-2">
         <Button type="button" variant="outline" size="sm" disabled={position === 0} onClick={previous}>
           <ArrowLeft data-icon="inline-start" /> Previous
         </Button>
+        {speechLanguage && (
+          <DeckPronunciation key={position} text={speechText} language={speechLanguage} buttonRef={listenRef} />
+        )}
         <span className="text-sm text-muted-foreground tabular-nums" data-testid="session-counter">
           {position + 1} / {progress.total}
         </span>
@@ -85,11 +88,6 @@ export function DeckSession({ api, active }: { api: DeckApi; active: NonNullable
         onNext={next}
         isRepeat={!reviewing && active.isRepeat}
       />
-      {speechLanguage && (
-        <div className="flex justify-center">
-          <DeckPronunciation key={position} text={speechText} language={speechLanguage} buttonRef={listenRef} />
-        </div>
-      )}
       {reviewing ? (
         <Button size="lg" className="h-12 w-full text-base" onClick={next}>
           {position + 1 === session.position ? "Back to current card" : "Next"}

@@ -13,6 +13,7 @@ export interface DeckPrompt {
   from: string;
   to: string;
   label: string;
+  shortLabel?: string;
   question: string;
 }
 

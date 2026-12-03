@@ -44,8 +44,8 @@ export const SPANISH_DECK: Deck = {
     { id: "english", label: "English", vocabularyVisibility: "hidden" },
   ],
   prompts: [
-    { id: "english-to-spanish", from: "english", to: "spanish", label: "English → Spanish", question: "Say it in Spanish" },
-    { id: "spanish-to-english", from: "spanish", to: "english", label: "Spanish → English", question: "What does this mean?" },
+    { id: "english-to-spanish", from: "english", to: "spanish", label: "English → Spanish", shortLabel: "E → S", question: "Say it in Spanish" },
+    { id: "spanish-to-english", from: "spanish", to: "english", label: "Spanish → English", shortLabel: "S → E", question: "What does this mean?" },
   ],
   sectionSize: 10,
   items: ENTRIES.map(([id, spanish, english, kind]) => ({

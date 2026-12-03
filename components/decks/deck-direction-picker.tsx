@@ -15,13 +15,13 @@ export function DeckDirectionPicker({
   if (prompts.length < 2) return null;
 
   const options = [
-    ...prompts.map(({ id, label }) => ({ key: id, label, ids: [id] })),
-    { key: "all-prompts", label: "Mixed", ids: prompts.map(({ id }) => id) },
+    ...prompts.map(({ id, label, shortLabel }) => ({ key: id, label, shortLabel, ids: [id] })),
+    { key: "all-prompts", label: "Mixed", shortLabel: undefined, ids: prompts.map(({ id }) => id) },
   ];
 
   return (
     <div role="group" aria-label="Card direction" className="flex flex-wrap gap-1.5">
-      {options.map(({ key, label, ids }) => {
+      {options.map(({ key, label, shortLabel, ids }) => {
         const selected = selectedIds.length === ids.length && ids.every((id) => selectedIds.includes(id));
         return (
           <Button
@@ -29,12 +29,14 @@ export function DeckDirectionPicker({
             type="button"
             size="sm"
             variant={selected ? "default" : "outline"}
+            aria-label={label}
             aria-pressed={selected}
             onClick={() => {
               if (!selected) onChange(ids);
             }}
           >
-            {label}
+            {shortLabel && <span className="sm:hidden">{shortLabel}</span>}
+            <span className={shortLabel ? "hidden sm:inline" : undefined}>{label}</span>
           </Button>
         );
       })}

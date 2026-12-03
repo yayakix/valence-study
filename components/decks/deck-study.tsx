@@ -36,8 +36,8 @@ export function DeckStudy({ deckId }: { deckId: string }) {
 
   const flashcards = (
     <div className="space-y-12">
-      <div className="mx-auto w-full max-w-xl space-y-3">
-        <div className="flex items-center justify-between gap-2">
+      <div className="mx-auto w-full max-w-xl space-y-2 sm:space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             aria-expanded={pickerOpen}
@@ -50,14 +50,13 @@ export function DeckStudy({ deckId }: { deckId: string }) {
             {label}
             <ChevronDown className={cn("size-4 text-muted-foreground transition-transform", pickerOpen && "rotate-180")} />
           </button>
+          {ready && currentPromptIds && (
+            <DeckDirectionPicker prompts={api.deck.prompts} selectedIds={currentPromptIds} onChange={api.setPrompts} />
+          )}
         </div>
 
         {pickerOpen && ready && (
           <DeckRangePicker api={api} onDone={() => setPickerOpen(false)} />
-        )}
-
-        {ready && currentPromptIds && (
-          <DeckDirectionPicker prompts={api.deck.prompts} selectedIds={currentPromptIds} onChange={api.setPrompts} />
         )}
 
         {active ? (
@@ -66,7 +65,7 @@ export function DeckStudy({ deckId }: { deckId: string }) {
           <div role="status" className="flex flex-col gap-4">
             <span className="sr-only">Loading your cards…</span>
             <Skeleton className="h-1 w-full" />
-            <Skeleton className="h-72 w-full rounded-2xl sm:h-80" />
+            <Skeleton className="h-64 w-full rounded-2xl sm:h-80" />
             <Skeleton className="h-12 w-full" />
           </div>
         )}
@@ -77,7 +76,7 @@ export function DeckStudy({ deckId }: { deckId: string }) {
   );
 
   return (
-    <Tabs value={tab} onValueChange={setTab} className="w-full min-w-0 flex-col gap-5">
+    <Tabs value={tab} onValueChange={setTab} className="w-full min-w-0 flex-col gap-3 sm:gap-5">
       <TabsList aria-label="Study views">
         <TabsTrigger value="flashcards" className="px-3">Flashcards</TabsTrigger>
         <TabsTrigger value="vocabulary" className="px-3">Vocabulary</TabsTrigger>

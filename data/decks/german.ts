@@ -78,8 +78,8 @@ export const GERMAN_DECK: Deck = {
     { id: "english", label: "English", vocabularyVisibility: "hidden" },
   ],
   prompts: [
-    { id: "english-to-german", from: "english", to: "german", label: "English → German", question: "Say it in German" },
-    { id: "german-to-english", from: "german", to: "english", label: "German → English", question: "What does this mean?" },
+    { id: "english-to-german", from: "english", to: "german", label: "English → German", shortLabel: "E → G", question: "Say it in German" },
+    { id: "german-to-english", from: "german", to: "english", label: "German → English", shortLabel: "G → E", question: "What does this mean?" },
   ],
   sectionSize: 10,
   items: ENTRIES.map(([id, german, english, kind]) => ({

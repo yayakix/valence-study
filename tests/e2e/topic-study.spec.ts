@@ -27,6 +27,57 @@ for (const deck of DECKS) {
   });
 }
 
+test("vocabulary search matches either language and preserves selected cards", async ({ page }) => {
+  await page.goto("/topics/beginner-german");
+  await page.getByRole("tab", { name: "Vocabulary" }).click();
+  const search = page.getByRole("searchbox", { name: "Search vocabulary" });
+  const namePhrase = page.getByRole("checkbox", { name: "Select Wie heißen Sie?", exact: true });
+
+  await expect(page.getByRole("button", { name: "Show English" })).toHaveAttribute("aria-pressed", "false");
+  await search.fill("WHAT");
+  await expect(namePhrase).toBeVisible();
+  await namePhrase.check();
+
+  await search.fill("heissen");
+  await expect(namePhrase).toBeChecked();
+  await search.fill("zzzzzz");
+  await expect(page.getByRole("status").filter({ hasText: "No matching entries" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Practice selected (1)" })).toBeEnabled();
+
+  await search.clear();
+  await expect(namePhrase).toBeChecked();
+});
+
+test("German flashcards are ready to tap on a short mobile screen", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Checks the mobile layout");
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/topics/beginner-german");
+
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("heading", { name: "German flashcards" })).toBeVisible();
+  const directions = page.getByRole("group", { name: "Card direction" });
+  await expect(directions.getByText("E → G", { exact: true })).toBeVisible();
+  await expect(directions.getByText("G → E", { exact: true })).toBeVisible();
+  await expect(directions.getByRole("button", { name: "Mixed" })).toBeVisible();
+
+  const reveal = page.getByRole("button", { name: "Show answer" });
+  await expect(page.getByTestId("flashcard")).toBeInViewport({ ratio: 1 });
+  await expect(reveal).toBeInViewport({ ratio: 1 });
+  const answerBounds = await reveal.boundingBox();
+  const navBounds = await page.getByRole("navigation", { name: "Main", exact: true }).boundingBox();
+  expect(answerBounds!.y + answerBounds!.height).toBeLessThanOrEqual(navBounds!.y);
+
+  const moreTopics = page.getByRole("navigation", { name: "More to learn" });
+  await expect(moreTopics.getByRole("link").first()).toBeVisible();
+  const horizontalOverflow = () => page.evaluate(() =>
+    document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(await horizontalOverflow()).toBeLessThanOrEqual(1);
+
+  await page.getByRole("tab", { name: "Vocabulary" }).click();
+  await expect(page.getByRole("table")).toBeVisible();
+  expect(await horizontalOverflow()).toBeLessThanOrEqual(1);
+});
+
 test("theme follows the system and keeps a manual choice across pages", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/topics/beginner-spanish");

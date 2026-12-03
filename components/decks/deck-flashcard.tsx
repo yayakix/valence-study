@@ -38,7 +38,7 @@ export function DeckFlashcard({
         data-testid="flashcard"
         data-revealed={revealed}
         className={cn(
-          "relative block h-72 w-full touch-manipulation rounded-2xl transition-transform duration-500 [transform-style:preserve-3d] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:h-80",
+          "relative block h-64 w-full touch-manipulation rounded-2xl transition-transform duration-500 [transform-style:preserve-3d] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:h-80",
           revealed && "[transform:rotateY(180deg)]",
         )}
       >

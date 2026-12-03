@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { DeckItemKind } from "@/domain/decks/types";
 import { deckItemsMastery } from "@/domain/decks/deck-study.service";
@@ -18,6 +18,10 @@ const vocabularyViews = [
 
 type VocabularyView = DeckItemKind | "all" | "deck";
 
+function searchText(value: string) {
+  return value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ß", "ss");
+}
+
 export function DeckVocabulary({ api, onPractice }: { api: ReturnType<typeof useDeck>; onPractice: () => void }) {
   const { deck, progress, ready } = api;
   const [fieldVisibility, setFieldVisibility] = useState<Record<string, boolean>>({});
@@ -25,10 +29,14 @@ export function DeckVocabulary({ api, onPractice }: { api: ReturnType<typeof use
     fieldVisibility[field.id] ?? field.vocabularyVisibility !== "hidden";
   const hasKinds = deck.items.some(({ kind }) => kind === "word") && deck.items.some(({ kind }) => kind === "phrase");
   const [view, setView] = useState<VocabularyView>("all");
+  const [search, setSearch] = useState("");
   const [draft, setDraft] = useState<Set<string> | null>(null);
   const selected = draft ?? new Set(progress?.selectedItemIds);
   const reorder = !hasKinds || view === "deck";
-  const numbered = deck.items.map((item, index) => ({ item, index }));
+  const query = searchText(search.trim());
+  const numbered = deck.items
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => !query || Object.values(item.fields).some((value) => searchText(value).includes(query)));
   const words = numbered.filter(({ item }) => item.kind === "word");
   const phrases = numbered.filter(({ item }) => item.kind !== "word");
   const rows = reorder ? numbered : view === "all" ? [...words, ...phrases] : view === "word" ? words : phrases;
@@ -42,6 +50,17 @@ export function DeckVocabulary({ api, onPractice }: { api: ReturnType<typeof use
 
   return (
     <section aria-label="Vocabulary list" className="space-y-3">
+      <label className="relative block max-w-sm">
+        <span className="sr-only">Search vocabulary</span>
+        <Search aria-hidden className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-muted-foreground" />
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search vocabulary"
+          className="h-10 w-full rounded-lg border bg-background pr-3 pl-9 text-base focus-visible:ring-2 focus-visible:ring-ring"
+        />
+      </label>
       <form
         className="flex flex-wrap items-end gap-2"
         onSubmit={(event) => {
@@ -114,6 +133,13 @@ export function DeckVocabulary({ api, onPractice }: { api: ReturnType<typeof use
             </tr>
           </thead>
           <tbody>
+            {rows.length === 0 && (
+              <tr className="border-t">
+                <td colSpan={deck.fields.length + 2 + Number(reorder)} className="px-3 py-4 text-muted-foreground">
+                  <span role="status">No matching entries in this view.</span>
+                </td>
+              </tr>
+            )}
             {rows.map(({ item, index }, rowIndex) => {
               const firstField = deck.fields[0];
               const itemLabel = firstField ? item.fields[firstField.id] : item.id;
