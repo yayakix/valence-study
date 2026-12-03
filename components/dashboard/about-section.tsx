@@ -39,6 +39,11 @@ export function AboutSection() {
           your browser and saves your progress on your device, with no account needed.
         </p>
       </div>
+      <ol className="max-w-2xl list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
+        <li>Start with atomic numbers 1–10. Say each element’s name and symbol before revealing its square.</li>
+        <li>Switch to Number mode and use the same range. The shuffled numbers help you recall each element without relying on its position in the table.</li>
+        <li>Once you can recall most of the set, add the next ten elements. Mix in earlier elements on your next study day.</li>
+      </ol>
       <div className="grid gap-4 sm:grid-cols-2">
         {FEATURES.map((feature) => (
           <div key={feature.title} className="rounded-xl border bg-card p-4">

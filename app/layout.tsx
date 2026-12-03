@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import { StudyProvider } from "@/components/providers/study-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE, SITE_URL } from "@/lib/site";
@@ -23,8 +24,8 @@ export const metadata: Metadata = {
   },
   description: SITE.description,
   applicationName: SITE.name,
-  keywords: [...SITE.keywords],
   category: "education",
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
@@ -45,12 +46,30 @@ export const viewport: Viewport = {
   themeColor: "#0f766e",
 };
 
+const GA_MEASUREMENT_ID = "G-9FDQYJECWD";
+const analyticsEnabled =
+  process.env.NODE_ENV === "production" &&
+  (!process.env.CONTEXT || process.env.CONTEXT === "production");
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <StudyProvider>{children}</StudyProvider>
         <Toaster position="top-center" richColors />
+        {analyticsEnabled && (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} strategy="afterInteractive" />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){ window.dataLayer.push(arguments); }
+                gtag('js', new Date());
+                gtag('config', '${GA_MEASUREMENT_ID}');
+              `}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   );

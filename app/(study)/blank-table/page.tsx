@@ -4,10 +4,12 @@ import { AboutSection } from "@/components/dashboard/about-section";
 import { JsonLd } from "@/components/seo/json-ld";
 import { absoluteUrl, SITE } from "@/lib/site";
 
+const description =
+  "Free blank periodic table quiz. Tap any atomic number to reveal the element, drill random numbers in a range you choose, and learn all 118 elements with spaced-repetition flashcards.";
+
 export const metadata: Metadata = {
   title: { absolute: "Blank Periodic Table Quiz & Flashcards · Valence" },
-  description:
-    "Free blank periodic table quiz. Tap any atomic number to reveal the element, drill random numbers in a range you choose, and learn all 118 elements with spaced-repetition flashcards.",
+  description,
   alternates: { canonical: "/blank-table" },
 };
 
@@ -20,7 +22,7 @@ export default function BlankTablePage() {
           "@type": "WebApplication",
           name: SITE.name,
           url: absoluteUrl("/blank-table"),
-          description: SITE.description,
+          description,
           applicationCategory: "EducationalApplication",
           operatingSystem: "Any",
           isAccessibleForFree: true,

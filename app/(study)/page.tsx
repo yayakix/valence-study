@@ -6,13 +6,13 @@ import { DeckProgressBadge } from "@/components/decks/deck-progress-badge";
 import { DECKS } from "@/data/decks";
 
 export const metadata: Metadata = {
-  title: "Study Topics",
+  title: "Periodic Table, German and Spanish Flashcards",
   description:
-    "Choose a topic and start studying with flashcards, spaced repetition, and periodic table quizzes.",
+    "Memorize the periodic table or practice beginner German and Spanish vocabulary with free flashcards and spaced repetition.",
   alternates: { canonical: "/" },
 };
 
-const COMING_SOON = ["Morse code", "US presidents", "Spanish words", "Phlebotomy tubes", "Country flags", "US states"];
+const COMING_SOON = ["Morse code", "US presidents", "Phlebotomy tubes", "Country flags", "US states"];
 
 export default function TopicsPage() {
   return (
@@ -37,7 +37,7 @@ export default function TopicsPage() {
               href={`/topics/${deck.id}`}
               className="flex h-full flex-col gap-2 rounded-xl border bg-card p-4 transition-colors hover:bg-muted"
             >
-              <span className="font-semibold">{deck.title}</span>
+              <span className="font-semibold">{deck.title} flashcards</span>
               <span className="text-sm text-muted-foreground">{deck.description}</span>
               <span className="mt-auto flex items-center justify-between gap-2">
                 <DeckProgressBadge deckId={deck.id} />

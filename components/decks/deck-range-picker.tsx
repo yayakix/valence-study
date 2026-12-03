@@ -1,6 +1,5 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { useDeck } from "@/hooks/useDeck";
 import { cn } from "@/lib/utils";
@@ -14,11 +13,9 @@ const chipOn = "border-primary bg-primary text-primary-foreground hover:bg-prima
 export function DeckRangePicker({
   api,
   onDone,
-  showCardTypes = true,
 }: {
   api: DeckApi;
   onDone: () => void;
-  showCardTypes?: boolean;
 }) {
   const { deck, sections, range, progress } = api;
   if (!progress) return null;
@@ -27,12 +24,6 @@ export function DeckRangePicker({
   const end = range?.end ?? last;
   const label = (index: number) => deck.items[index]!.fields[deck.sectionLabelField];
   const all = !progress.selectedItemIds && range === null;
-
-  const togglePrompt = (id: string) => {
-    const on = progress.promptIds.includes(id);
-    if (on && progress.promptIds.length === 1) return;
-    api.setPrompts(on ? progress.promptIds.filter((p) => p !== id) : [...progress.promptIds, id]);
-  };
 
   return (
     <div id="deck-range" className="space-y-4 rounded-xl border bg-card p-3 sm:p-4">
@@ -91,29 +82,6 @@ export function DeckRangePicker({
           </select>
         </div>
       </div>
-
-      {showCardTypes && (
-        <div className="space-y-2">
-          <div className="text-xs font-medium text-muted-foreground">Cards</div>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Card types">
-            {deck.prompts.map((prompt) => {
-              const on = progress.promptIds.includes(prompt.id);
-              return (
-                <button
-                  key={prompt.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => togglePrompt(prompt.id)}
-                  className={cn(chip, on && "border-primary/40 bg-accent")}
-                >
-                  {on && <Check className="size-3.5" />}
-                  {prompt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       <Button className="w-full" variant="secondary" onClick={onDone}>
         Done

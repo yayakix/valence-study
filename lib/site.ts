@@ -1,21 +1,9 @@
 /** Public site identity used for metadata, the sitemap, and structured data. */
 export const SITE = {
   name: "Valence",
-  title: "Valence: Learn the Periodic Table with Flashcards",
+  title: "Valence: Periodic Table and Language Flashcards",
   description:
-    "Memorize all 118 elements with free periodic table flashcards, spaced repetition, and a blank periodic table quiz. Learn ten elements at a time and track your progress.",
-  keywords: [
-    "periodic table",
-    "learn the periodic table",
-    "periodic table flashcards",
-    "periodic table quiz",
-    "blank periodic table",
-    "memorize the periodic table",
-    "element symbols",
-    "atomic numbers",
-    "chemistry study",
-    "spaced repetition",
-  ],
+    "Memorize the periodic table or practice beginner German and Spanish vocabulary with free flashcards and spaced repetition.",
 } as const;
 
 /**

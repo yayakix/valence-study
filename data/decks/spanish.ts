@@ -1,0 +1,57 @@
+import type { Deck } from "@/domain/decks/types";
+
+const ENTRIES = [
+  ["hello", "Hola.", "Hello."],
+  ["good-morning", "Buenos días.", "Good morning."],
+  ["thank-you", "Gracias.", "Thank you."],
+  ["please", "Por favor.", "Please."],
+  ["excuse-me", "Perdón.", "Excuse me."],
+  ["how-are-you", "¿Cómo estás?", "How are you? (informal)"],
+  ["well", "Estoy bien, gracias.", "I’m well, thanks."],
+  ["your-name", "¿Cómo te llamas?", "What’s your name? (informal)"],
+  ["my-name", "Me llamo Mary.", "My name is Mary."],
+  ["nice-to-meet-you", "Mucho gusto.", "Nice to meet you."],
+  ["water", "el agua", "water"],
+  ["coffee", "el café", "coffee"],
+  ["bread", "el pan", "bread"],
+  ["apple", "la manzana", "the apple"],
+  ["eat", "comer", "to eat"],
+  ["drink", "beber", "to drink"],
+  ["want-water", "Quiero agua.", "I want water."],
+  ["order-coffee", "Un café, por favor.", "A coffee, please."],
+  ["how-much", "¿Cuánto cuesta?", "How much does it cost?"],
+  ["bill", "La cuenta, por favor.", "The bill, please."],
+  ["here", "aquí", "here"],
+  ["over-there", "allí", "over there"],
+  ["left", "a la izquierda", "to the left"],
+  ["right", "a la derecha", "to the right"],
+  ["street", "la calle", "the street"],
+  ["station", "la estación", "the station"],
+  ["where-bathroom", "¿Dónde está el baño?", "Where is the bathroom?"],
+  ["dont-understand", "No entiendo.", "I don’t understand."],
+  ["speak-spanish", "Hablo un poco de español.", "I speak a little Spanish."],
+  ["repeat", "¿Puedes repetir?", "Can you repeat that? (informal)"],
+] as const;
+
+export const SPANISH_DECK: Deck = {
+  id: "beginner-spanish",
+  title: "Beginner Spanish",
+  shortTitle: "Spanish",
+  itemNoun: "words and phrases",
+  description: "Memorize 30 beginner Spanish words and phrases for greetings, ordering food, and asking for directions.",
+  fields: [
+    { id: "number", label: "#" },
+    { id: "spanish", label: "Spanish" },
+    { id: "english", label: "English" },
+  ],
+  prompts: [
+    { id: "english-to-spanish", from: "english", to: "spanish", label: "English → Spanish", question: "Say it in Spanish" },
+    { id: "spanish-to-english", from: "spanish", to: "english", label: "Spanish → English", question: "What does this mean?" },
+  ],
+  sectionLabelField: "number",
+  sectionSize: 10,
+  items: ENTRIES.map(([id, spanish, english], index) => ({
+    id,
+    fields: { number: String(index + 1), spanish, english },
+  })),
+};

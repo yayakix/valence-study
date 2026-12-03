@@ -14,10 +14,15 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/topics/[deck]">): Promise<Metadata> {
   const deck = getDeck((await params).deck);
   if (!deck) return {};
+  const title = `${deck.title} Flashcards`;
+  const description = `${deck.description} Practice with free flashcards and spaced repetition.`;
+  const url = `/topics/${deck.id}`;
   return {
-    title: `${deck.title} Flashcards & Chart`,
-    description: `${deck.description} Learn it with free flashcards and spaced repetition.`,
-    alternates: { canonical: `/topics/${deck.id}` },
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url },
+    twitter: { title, description },
   };
 }
 
@@ -43,7 +48,7 @@ async function TopicContent({ params }: { params: PageProps<"/topics/[deck]">["p
         <span className="text-foreground">{deck.shortTitle}</span>
       </nav>
       <div className="mb-5">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{deck.title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{deck.title} flashcards</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{deck.description}</p>
       </div>
 
@@ -78,6 +83,24 @@ async function TopicContent({ params }: { params: PageProps<"/topics/[deck]">["p
           </table>
         </div>
       </section>}
+
+      {deck.id === "beginner-german" && (
+        <section aria-labelledby="german-vocabulary" className="mt-12 space-y-3">
+          <h2 id="german-vocabulary" className="text-lg font-semibold">German vocabulary to practice</h2>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            Start with greetings and introductions. Read each German phrase aloud, then try saying it from its English
+            meaning. Use the Vocabulary tab to hear a phrase or select a few entries for a quick practice set.
+          </p>
+          <dl className="grid gap-2 text-sm sm:grid-cols-3">
+            {deck.items.slice(0, 3).map(({ id, fields }) => (
+              <div key={id} className="rounded-lg border bg-card p-3">
+                <dt lang="de" className="font-medium">{fields.german}</dt>
+                <dd className="mt-1 text-muted-foreground">{fields.english}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       <nav aria-labelledby="more-topics" className="mt-12">
         <h2 id="more-topics" className="mb-3 text-lg font-semibold">

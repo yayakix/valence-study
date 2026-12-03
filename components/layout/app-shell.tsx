@@ -7,14 +7,20 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/", label: "Topics", icon: Library },
-  { href: "/blank-table", label: "Blank table", icon: Hash },
-  { href: "/study", label: "Study", icon: Layers },
-  { href: "/periodic-table", label: "Table", icon: Grid3x3 },
   { href: "/progress", label: "Progress", icon: BarChart3 },
 ] as const;
 
+const PERIODIC_NAV = [
+  { href: "/blank-table", label: "Blank table", icon: Hash },
+  { href: "/study", label: "Flashcards", icon: Layers },
+  { href: "/periodic-table", label: "Table", icon: Grid3x3 },
+] as const;
+
 function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" || pathname.startsWith("/topics/") : pathname.startsWith(href);
+  if (href === "/") {
+    return pathname === "/" || pathname.startsWith("/topics/") || PERIODIC_NAV.some((item) => item.href === pathname);
+  }
+  return pathname === href;
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -50,6 +56,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-4 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 sm:pb-12">
+        {PERIODIC_NAV.some((item) => item.href === pathname) && (
+          <nav aria-label="Periodic table study" className="mb-3 flex flex-wrap gap-1">
+            {PERIODIC_NAV.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={pathname === href ? "page" : undefined}
+                className={cn(
+                  "flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
+                  pathname === href && "bg-accent text-foreground",
+                )}
+              >
+                <Icon aria-hidden className="size-4" />
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )}
         {children}
       </main>
 
@@ -57,7 +81,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
       >
-        <ul className="grid grid-cols-5">
+        <ul className="grid grid-cols-2">
           {NAV.map(({ href, label, icon: Icon }) => (
             <li key={href}>
               <Link
