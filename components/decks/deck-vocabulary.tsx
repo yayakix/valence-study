@@ -4,6 +4,7 @@ import { Fragment, useState } from "react";
 import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { DeckItemKind } from "@/domain/decks/types";
+import { deckCategories } from "@/domain/decks/deck.service";
 import { deckItemsMastery } from "@/domain/decks/deck-study.service";
 import type { useDeck } from "@/hooks/useDeck";
 import { cn } from "@/lib/utils";
@@ -30,18 +31,49 @@ export function DeckVocabulary({ api, onPractice }: { api: ReturnType<typeof use
   const hasKinds = deck.items.some(({ kind }) => kind === "word") && deck.items.some(({ kind }) => kind === "phrase");
   const [view, setView] = useState<VocabularyView>("all");
   const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const categories = deckCategories(deck);
   const [draft, setDraft] = useState<Set<string> | null>(null);
   const selected = draft ?? new Set(progress?.selectedItemIds);
   const reorder = !hasKinds || view === "deck";
   const query = searchText(search.trim());
   const numbered = deck.items
     .map((item, index) => ({ item, index }))
-    .filter(({ item }) => !query || Object.values(item.fields).some((value) => searchText(value).includes(query)));
+    .filter(({ item }) =>
+      (!category || item.category === category) &&
+      (!query || Object.values(item.fields).some((value) => searchText(value).includes(query))),
+    );
   const words = numbered.filter(({ item }) => item.kind === "word");
   const phrases = numbered.filter(({ item }) => item.kind !== "word");
   const rows = reorder ? numbered : view === "all" ? [...words, ...phrases] : view === "word" ? words : phrases;
+  const deckPositions = reorder && !query && !category;
+  const rangeStart = deckPositions ? (api.range?.start ?? 0) + 1 : 1;
+  const rangeEnd = deckPositions && api.range ? api.range.end + 1 : Math.min(5, rows.length);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [targetId, setTargetId] = useState<string | null>(null);
+
+  function bulkSelection(entries: typeof rows, label: string) {
+    if (!entries.length) return null;
+    const allSelected = entries.every(({ item }) => selected.has(item.id));
+    return (
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={!ready}
+        onClick={() => {
+          const next = new Set(selected);
+          for (const { item } of entries) {
+            if (allSelected) next.delete(item.id);
+            else next.add(item.id);
+          }
+          setDraft(next);
+        }}
+      >
+        {allSelected ? "Deselect" : "Select"} all {label}
+      </Button>
+    );
+  }
 
   function clearDrag() {
     setDraggedId(null);
@@ -61,24 +93,53 @@ export function DeckVocabulary({ api, onPractice }: { api: ReturnType<typeof use
           className="h-10 w-full rounded-lg border bg-background pr-3 pl-9 text-base focus-visible:ring-2 focus-visible:ring-ring"
         />
       </label>
+      {categories.size > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Vocabulary category"
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+            className="h-10 max-w-full rounded-lg border bg-background px-2 text-base"
+          >
+            <option value="">All categories</option>
+            {Array.from(categories, ([name, ids]) => <option key={name} value={name}>{name} ({ids.length})</option>)}
+          </select>
+          {category && (
+            <Button type="button" disabled={!ready || !rows.length} onClick={() => {
+              api.selectItems(rows.map(({ item }) => item.id));
+              onPractice();
+            }}>
+              Practice shown ({rows.length})
+            </Button>
+          )}
+        </div>
+      )}
       <form
+        key={`${view}:${category}:${query}`}
         className="flex flex-wrap items-end gap-2"
         onSubmit={(event) => {
           event.preventDefault();
           const fields = new FormData(event.currentTarget);
-          api.setRange({ start: Number(fields.get("from")) - 1, end: Number(fields.get("to")) - 1 });
+          const from = Number(fields.get("from")) - 1;
+          const to = Number(fields.get("to")) - 1;
+          const start = Math.min(from, to);
+          const end = Math.max(from, to);
+          const ids = rows.slice(start, end + 1).map(({ item }) => item.id);
+          if (!ids.length) return;
+          if (deckPositions) api.setRange({ start, end });
+          else api.selectItems(ids);
           onPractice();
         }}
       >
         <label className="grid gap-1 text-sm">
           From
-          <input name="from" type="number" required min={1} max={deck.items.length} defaultValue={(api.range?.start ?? 0) + 1} className="h-9 w-20 rounded-lg border bg-background px-2 text-base" />
+          <input name="from" type="number" required min={1} max={rows.length} defaultValue={rangeStart} disabled={!rows.length} className="h-9 w-20 rounded-lg border bg-background px-2 text-base" />
         </label>
         <label className="grid gap-1 text-sm">
           To
-          <input name="to" type="number" required min={1} max={deck.items.length} defaultValue={api.range ? api.range.end + 1 : Math.min(5, deck.items.length)} className="h-9 w-20 rounded-lg border bg-background px-2 text-base" />
+          <input name="to" type="number" required min={1} max={rows.length} defaultValue={rangeEnd} disabled={!rows.length} className="h-9 w-20 rounded-lg border bg-background px-2 text-base" />
         </label>
-        <Button type="submit" disabled={!ready}>Practice range</Button>
+        <Button type="submit" disabled={!ready || !rows.length}>Practice range</Button>
       </form>
       <div className="sticky top-[57px] z-10 flex flex-wrap items-center justify-between gap-2 border-b bg-background py-2">
         {hasKinds && <div role="group" aria-label="Vocabulary view" className="flex flex-wrap gap-1">
@@ -103,6 +164,7 @@ export function DeckVocabulary({ api, onPractice }: { api: ReturnType<typeof use
       <p className="text-sm text-muted-foreground">
         {reorder ? "Drag a row or use its arrows to change the practice order." : "Check entries to build a quick set. Switch to Deck order to reorder them."}
       </p>
+      {(view !== "all" || !hasKinds) && bulkSelection(rows, query ? "matches" : view === "word" ? "words" : view === "phrase" ? "phrases" : "entries")}
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full text-left text-sm">
           <thead className="bg-muted/50">
@@ -152,7 +214,14 @@ export function DeckVocabulary({ api, onPractice }: { api: ReturnType<typeof use
                 <Fragment key={item.id}>
                   {groupStart && (
                     <tr className="border-t bg-muted/30">
-                      <th colSpan={deck.fields.length + 2} className="px-2 py-2 text-sm font-semibold">{item.kind === "word" ? "Words" : "Phrases"}</th>
+                      <th colSpan={deck.fields.length + 2} className="px-2 py-2 text-sm font-semibold">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {item.kind === "word" ? "Words" : "Phrases"}
+                          {item.kind === "word"
+                            ? bulkSelection(words, query ? "matching words" : "words")
+                            : bulkSelection(phrases, query ? "matching phrases" : "phrases")}
+                        </div>
+                      </th>
                     </tr>
                   )}
                   <tr
@@ -198,7 +267,7 @@ export function DeckVocabulary({ api, onPractice }: { api: ReturnType<typeof use
                         >
                           <GripVertical aria-hidden className="size-4" />
                         </span>}
-                        {index + 1}
+                        {rowIndex + 1}
                       </span>
                     </td>
                     {deck.fields.map((field, fieldIndex) => {

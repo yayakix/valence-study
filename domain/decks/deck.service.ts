@@ -1,5 +1,16 @@
 import type { Deck, DeckCard, DeckCardId, DeckSection } from "./types";
 
+export function deckCategories(deck: Deck): Map<string, string[]> {
+  const categories = new Map<string, string[]>();
+  for (const { id, category } of deck.items) {
+    if (!category) continue;
+    const ids = categories.get(category);
+    if (ids) ids.push(id);
+    else categories.set(category, [id]);
+  }
+  return categories;
+}
+
 export function deckCardId(itemId: string, promptId: string): DeckCardId {
   return `${itemId}:${promptId}`;
 }

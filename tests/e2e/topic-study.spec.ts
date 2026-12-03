@@ -48,6 +48,29 @@ test("vocabulary search matches either language and preserves selected cards", a
   await expect(namePhrase).toBeChecked();
 });
 
+test("vocabulary ranges and bulk selection follow the visible word or phrase list", async ({ page }) => {
+  await page.goto("/topics/japanese-n5");
+  await page.getByRole("tab", { name: "Vocabulary" }).click();
+  const vocabulary = page.getByRole("tabpanel", { name: "Vocabulary" });
+  await vocabulary.getByRole("button", { name: "Words", exact: true }).click();
+  const rice = vocabulary.getByRole("row").filter({
+    has: page.getByRole("checkbox", { name: "Select ご飯", exact: true }),
+  });
+  await expect(rice.getByRole("cell").nth(1)).toHaveText("1");
+  await vocabulary.getByRole("button", { name: "Practice range" }).click();
+  await expect(page.getByRole("button", { name: /Quick set · 5 selected/ })).toBeVisible();
+
+  await page.getByRole("tab", { name: "Vocabulary" }).click();
+  await expect(vocabulary.getByRole("checkbox", { name: "Select ご飯", exact: true })).toBeChecked();
+  const greeting = vocabulary.getByRole("checkbox", { name: "Select おはようございます。", exact: true });
+  await expect(greeting).not.toBeChecked();
+  await vocabulary.getByRole("button", { name: "Select all phrases" }).click();
+  await expect(greeting).toBeChecked();
+  await vocabulary.getByRole("button", { name: "Deselect all phrases" }).click();
+  await expect(greeting).not.toBeChecked();
+  await expect(vocabulary.getByRole("button", { name: "Practice selected (5)" })).toBeEnabled();
+});
+
 test("German flashcards are ready to tap on a short mobile screen", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Checks the mobile layout");
   await page.setViewportSize({ width: 375, height: 667 });

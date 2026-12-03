@@ -21,6 +21,7 @@ export type DeckItemKind = "word" | "phrase";
 
 export interface DeckItem {
   kind?: DeckItemKind;
+  category?: string;
   /** Stable id used in card ids; must not contain ":". */
   id: string;
   fields: Record<string, string>;

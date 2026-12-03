@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { deckItemLabel } from "@/domain/decks/deck.service";
+import { deckCategories, deckItemLabel } from "@/domain/decks/deck.service";
 import type { useDeck } from "@/hooks/useDeck";
 import { cn } from "@/lib/utils";
 
@@ -25,9 +25,35 @@ export function DeckRangePicker({
   const end = range?.end ?? last;
   const label = (index: number) => deckItemLabel(deck, index);
   const all = !progress.selectedItemIds && range === null;
+  const categories = deckCategories(deck);
+  const selected = new Set(progress.selectedItemIds);
 
   return (
     <div id="deck-range" className="space-y-4 rounded-xl border bg-card p-3 sm:p-4">
+      {categories.size > 0 && (
+        <div className="space-y-2" role="group" aria-label="Practice by category">
+          <div className="text-xs font-medium text-muted-foreground">Practice by category</div>
+          <div className="flex flex-wrap gap-1.5">
+            {Array.from(categories, ([category, ids]) => {
+              const on = selected.size === ids.length && ids.every((id) => selected.has(id));
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  aria-pressed={on}
+                  className={cn(chip, on && chipOn)}
+                  onClick={() => {
+                    if (!on) api.selectItems(ids);
+                    onDone();
+                  }}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
       <div className="space-y-2">
         <div className="text-xs font-medium text-muted-foreground">Practice</div>
         <div className="flex flex-wrap gap-1.5">
