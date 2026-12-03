@@ -3,20 +3,23 @@
 import { useEffect, useState } from "react";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDeck } from "@/hooks/useDeck";
 import { cn } from "@/lib/utils";
 import { DeckProgressPanel } from "./deck-progress-panel";
 import { DeckRangePicker } from "./deck-range-picker";
+import { DeckVocabulary } from "./deck-vocabulary";
 import { DeckSession } from "./deck-session";
 
 export function DeckStudy({ deckId }: { deckId: string }) {
   const api = useDeck(deckId);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [tab, setTab] = useState("flashcards");
   const { ready, active, lastSummary, startRound, dismissSummary } = api;
 
   useEffect(() => {
-    if (!ready || active) return;
+    if (tab !== "flashcards" || !ready || active) return;
     if (lastSummary) {
       toast.success(`Round complete: ${lastSummary.correct} of ${lastSummary.totalAnswers} right`, {
         description: "Starting the next round.",
@@ -25,11 +28,11 @@ export function DeckStudy({ deckId }: { deckId: string }) {
       return;
     }
     startRound();
-  }, [ready, active, lastSummary, startRound, dismissSummary]);
+  }, [tab, ready, active, lastSummary, startRound, dismissSummary]);
 
   const label = active?.session.mode === "review" ? "Due for review" : api.rangeLabel;
 
-  return (
+  const flashcards = (
     <div className="space-y-12">
       <div className="mx-auto w-full max-w-xl space-y-3">
         <div className="flex items-center justify-between gap-2">
@@ -45,17 +48,12 @@ export function DeckStudy({ deckId }: { deckId: string }) {
             {label}
             <ChevronDown className={cn("size-4 text-muted-foreground transition-transform", pickerOpen && "rotate-180")} />
           </button>
-          {active && (
-            <span className="text-sm text-muted-foreground tabular-nums" data-testid="session-counter">
-              {active.progress.completed + 1} / {active.progress.total}
-            </span>
-          )}
         </div>
 
         {pickerOpen && ready && <DeckRangePicker api={api} onDone={() => setPickerOpen(false)} />}
 
         {active ? (
-          <DeckSession api={api} active={active} />
+          <DeckSession key={active.session.id} api={api} active={active} />
         ) : (
           <div role="status" className="flex flex-col gap-4">
             <span className="sr-only">Loading your cards…</span>
@@ -68,5 +66,24 @@ export function DeckStudy({ deckId }: { deckId: string }) {
 
       {ready && <DeckProgressPanel api={api} />}
     </div>
+  );
+
+  if (!api.deck.reorderable) return flashcards;
+
+  return (
+    <Tabs value={tab} onValueChange={setTab} className="gap-5">
+      <TabsList aria-label="Study views">
+        <TabsTrigger value="flashcards" className="px-3">Flashcards</TabsTrigger>
+        <TabsTrigger value="vocabulary" className="px-3">Vocabulary</TabsTrigger>
+      </TabsList>
+      <TabsContent value="flashcards">{flashcards}</TabsContent>
+      <TabsContent value="vocabulary">
+        <DeckVocabulary api={api} onPractice={() => {
+          setPickerOpen(false);
+          setTab("flashcards");
+          window.scrollTo({ top: 0 });
+        }} />
+      </TabsContent>
+    </Tabs>
   );
 }

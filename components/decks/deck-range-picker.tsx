@@ -2,7 +2,6 @@
 
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { DeckRange } from "@/domain/decks/types";
 import type { useDeck } from "@/hooks/useDeck";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +18,7 @@ export function DeckRangePicker({ api, onDone }: { api: DeckApi; onDone: () => v
   const start = range?.start ?? 0;
   const end = range?.end ?? last;
   const label = (index: number) => deck.items[index]!.fields[deck.sectionLabelField];
-  const same = (a: DeckRange | null, b: DeckRange | null) => a?.start === b?.start && a?.end === b?.end;
+  const all = !progress.selectedItemIds && range === null;
 
   const togglePrompt = (id: string) => {
     const on = progress.promptIds.includes(id);
@@ -32,11 +31,11 @@ export function DeckRangePicker({ api, onDone }: { api: DeckApi; onDone: () => v
       <div className="space-y-2">
         <div className="text-xs font-medium text-muted-foreground">Practice</div>
         <div className="flex flex-wrap gap-1.5">
-          <button type="button" aria-pressed={range === null} onClick={() => api.setRange(null)} className={cn(chip, range === null && chipOn)}>
+          <button type="button" aria-pressed={all} onClick={() => api.setRange(null)} className={cn(chip, all && chipOn)}>
             All
           </button>
           {sections.map((section) => {
-            const on = same(range, section.range);
+            const on = !progress.selectedItemIds && range?.start === section.range.start && range.end === section.range.end;
             return (
               <button
                 key={section.id}

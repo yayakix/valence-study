@@ -1,3 +1,4 @@
+import { deckWithItemOrder } from "@/domain/decks/deck.service";
 import {
   applyDeckReview,
   buildDeckQueue,
@@ -136,14 +137,39 @@ export function createDeckController(deps: DeckControllerDeps) {
       const deck = getDeck(deckId);
       const { progress } = stateOf(deckId);
       if (!deck || !progress) return { ok: false, reason: "unknown-deck" };
-      return api.startSession(deckId, { mode: "custom", itemIds: rangeItemIds(deck, progress.range) });
+      const ordered = deckWithItemOrder(deck, progress.itemOrder);
+      const itemIds = progress.selectedItemIds ?? rangeItemIds(ordered, progress.range);
+      return api.startSession(deckId, { mode: "custom", itemIds });
+    },
+
+    moveItem(deckId: string, itemId: string, targetId: string): void {
+      const deck = getDeck(deckId);
+      const { progress } = stateOf(deckId);
+      if (!deck?.reorderable || !progress || itemId === targetId) return;
+      const itemOrder = deckWithItemOrder(deck, progress.itemOrder).items.map((item) => item.id);
+      const source = itemOrder.indexOf(itemId);
+      const target = itemOrder.indexOf(targetId);
+      if (source < 0 || target < 0) return;
+      itemOrder.splice(source, 1);
+      itemOrder.splice(target, 0, itemId);
+      commit(deckId, { ...withoutSession(deckId, progress), itemOrder, updatedAt: clock() });
+    },
+
+    selectItems(deckId: string, ids: readonly string[]): void {
+      const deck = getDeck(deckId);
+      const { progress } = stateOf(deckId);
+      if (!deck || !progress) return;
+      const selected = new Set(ids);
+      const selectedItemIds = deck.items.filter((item) => selected.has(item.id)).map((item) => item.id);
+      if (!selectedItemIds.length) return;
+      commit(deckId, { ...withoutSession(deckId, progress), selectedItemIds, updatedAt: clock() });
     },
 
     setRange(deckId: string, range: DeckRange | null): void {
       const deck = getDeck(deckId);
       const { progress } = stateOf(deckId);
       if (!deck || !progress) return;
-      commit(deckId, { ...withoutSession(deckId, progress), range: normalizeDeckRange(deck, range), updatedAt: clock() });
+      commit(deckId, { ...withoutSession(deckId, progress), range: normalizeDeckRange(deck, range), selectedItemIds: undefined, updatedAt: clock() });
     },
 
     reveal(deckId: string): void {

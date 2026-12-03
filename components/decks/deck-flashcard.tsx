@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
 function sizeFor(text: string) {
   if (text.length <= 2) return "text-7xl sm:text-8xl font-semibold";
   if (text.length <= 12) return "text-5xl sm:text-6xl font-semibold";
-  return "text-3xl sm:text-4xl font-semibold";
+  if (text.length <= 45) return "text-3xl sm:text-4xl font-semibold";
+  return "text-2xl sm:text-3xl font-semibold";
 }
 
 export function DeckFlashcard({
@@ -31,7 +32,7 @@ export function DeckFlashcard({
         onClick={revealed ? onNext : onReveal}
         aria-label={
           revealed
-            ? `Answer: ${card.answer}. Tap for the next card.`
+            ? `Prompt: ${card.question} ${card.front} Answer: ${card.answer} Tap for the next card.`
             : `${card.question} ${card.front}. Tap to reveal the answer.`
         }
         data-testid="flashcard"
@@ -51,12 +52,15 @@ export function DeckFlashcard({
           </span>
         </div>
         <div className={cn(face, "[transform:rotateY(180deg)] border-primary/30 bg-accent/40")} aria-hidden={!revealed}>
-          <span className="text-sm font-medium text-muted-foreground">{card.front}</span>
+          <div className="space-y-1 text-muted-foreground">
+            <span className="block text-xs font-medium tracking-wide uppercase">{card.question}</span>
+            <span className="block text-sm font-medium">{card.front}</span>
+          </div>
           <span className={sizeFor(card.answer)} data-testid="card-answer">
             {card.answer}
           </span>
           {card.detail && <span className="max-w-sm text-sm text-muted-foreground">{card.detail}</span>}
-          <span className="absolute bottom-4 text-xs text-muted-foreground">Tap for the next card</span>
+          <span className="text-xs text-muted-foreground">Tap for the next card</span>
         </div>
       </button>
     </div>

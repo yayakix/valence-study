@@ -9,6 +9,24 @@ export function parseDeckCardId(id: DeckCardId): { itemId: string; promptId: str
   return { itemId: id.slice(0, split), promptId: id.slice(split + 1) };
 }
 
+/** Applies saved positions while keeping card identities stable. New items go at the end. */
+export function deckWithItemOrder(deck: Deck, order?: readonly string[]): Deck {
+  if (!deck.reorderable || !order?.length) return deck;
+  const byId = new Map(deck.items.map((item) => [item.id, item]));
+  const ids = new Set([...order, ...byId.keys()]);
+  const items = [...ids].flatMap((id) => {
+    const item = byId.get(id);
+    return item ? [item] : [];
+  });
+  return {
+    ...deck,
+    items: items.map((item, index) => ({
+      ...item,
+      fields: { ...item.fields, [deck.sectionLabelField]: String(index + 1) },
+    })),
+  };
+}
+
 export function deckSections(deck: Deck): DeckSection[] {
   const sections: DeckSection[] = [];
   for (let start = 0; start < deck.items.length; start += deck.sectionSize) {

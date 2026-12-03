@@ -67,6 +67,8 @@ export const deckProgressSchema: z.ZodType<DeckProgress> = z
       .object({ start: z.number().int().nonnegative(), end: z.number().int().nonnegative() })
       .nullable()
       .default(null),
+    itemOrder: z.array(z.string()).optional(),
+    selectedItemIds: z.array(z.string()).optional(),
     activeSession: sessionSchema.nullable(),
     sessionHistory: z.array(summarySchema),
     updatedAt: timestamp,

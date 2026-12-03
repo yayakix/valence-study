@@ -49,7 +49,7 @@ async function TopicContent({ params }: { params: PageProps<"/topics/[deck]">["p
 
       <DeckStudy deckId={deck.id} />
 
-      <section aria-labelledby="chart" className="mt-12">
+      {!deck.reorderable && <section aria-labelledby="chart" className="mt-12">
         <h2 id="chart" className="mb-3 text-lg font-semibold">
           {deck.shortTitle} chart
         </h2>
@@ -77,7 +77,7 @@ async function TopicContent({ params }: { params: PageProps<"/topics/[deck]">["p
             </tbody>
           </table>
         </div>
-      </section>
+      </section>}
 
       <nav aria-labelledby="more-topics" className="mt-12">
         <h2 id="more-topics" className="mb-3 text-lg font-semibold">

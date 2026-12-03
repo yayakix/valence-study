@@ -21,6 +21,8 @@ export function createInitialDeckProgress(deck: Deck, now: number): DeckProgress
 export function normalizeDeckProgress(deck: Deck, progress: DeckProgress): DeckProgress {
   const validPrompts = new Set(deck.prompts.map((prompt) => prompt.id));
   const promptIds = progress.promptIds.filter((id) => validPrompts.has(id));
+  const selectedIds = new Set(progress.selectedItemIds);
+  const selected = deck.items.filter((item) => selectedIds.has(item.id)).map((item) => item.id);
   const sectionCount = deckSections(deck).length;
   const unlocked = [...new Set([1, ...progress.unlockedSectionIds])]
     .filter((id) => id >= 1 && id <= sectionCount)
@@ -30,6 +32,7 @@ export function normalizeDeckProgress(deck: Deck, progress: DeckProgress): DeckP
     promptIds: promptIds.length > 0 ? promptIds : deck.prompts.map((prompt) => prompt.id),
     unlockedSectionIds: unlocked,
     range: normalizeDeckRange(deck, progress.range),
+    selectedItemIds: selected.length ? selected : undefined,
   };
 }
 

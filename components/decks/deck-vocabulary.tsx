@@ -1,0 +1,216 @@
+"use client";
+
+import { Fragment, useState } from "react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { DeckItemKind } from "@/domain/decks/types";
+import { deckItemsMastery } from "@/domain/decks/deck-study.service";
+import type { useDeck } from "@/hooks/useDeck";
+import { cn } from "@/lib/utils";
+import { DeckPronunciation } from "./deck-pronunciation";
+
+const vocabularyViews = [
+  { id: "all", label: "Words first" },
+  { id: "word", label: "Words" },
+  { id: "phrase", label: "Phrases" },
+  { id: "deck", label: "Deck order" },
+] as const;
+
+type VocabularyView = DeckItemKind | "all" | "deck";
+
+export function DeckVocabulary({ api, onPractice }: { api: ReturnType<typeof useDeck>; onPractice: () => void }) {
+  const { deck, progress, ready } = api;
+  const [showEnglish, setShowEnglish] = useState(false);
+  const [view, setView] = useState<VocabularyView>("all");
+  const [draft, setDraft] = useState<Set<string> | null>(null);
+  const selected = draft ?? new Set(progress?.selectedItemIds);
+  const reorder = view === "deck";
+  const numbered = deck.items.map((item, index) => ({ item, index }));
+  const words = numbered.filter(({ item }) => item.kind === "word");
+  const phrases = numbered.filter(({ item }) => item.kind !== "word");
+  const rows = view === "all" ? [...words, ...phrases] : view === "word" ? words : view === "phrase" ? phrases : numbered;
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [targetId, setTargetId] = useState<string | null>(null);
+
+  function clearDrag() {
+    setDraggedId(null);
+    setTargetId(null);
+  }
+
+  return (
+    <section aria-label="Vocabulary list" className="space-y-3">
+      <form
+        className="flex flex-wrap items-end gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const fields = new FormData(event.currentTarget);
+          api.setRange({ start: Number(fields.get("from")) - 1, end: Number(fields.get("to")) - 1 });
+          onPractice();
+        }}
+      >
+        <label className="grid gap-1 text-sm">
+          From
+          <input name="from" type="number" required min={1} max={deck.items.length} defaultValue={(api.range?.start ?? 0) + 1} className="h-9 w-20 rounded-lg border bg-background px-2 text-base" />
+        </label>
+        <label className="grid gap-1 text-sm">
+          To
+          <input name="to" type="number" required min={1} max={deck.items.length} defaultValue={api.range ? api.range.end + 1 : Math.min(5, deck.items.length)} className="h-9 w-20 rounded-lg border bg-background px-2 text-base" />
+        </label>
+        <Button type="submit" disabled={!ready}>Practice range</Button>
+      </form>
+      <div className="sticky top-[57px] z-10 flex flex-wrap items-center justify-between gap-2 border-b bg-background py-2">
+        <div role="group" aria-label="Vocabulary view" className="flex flex-wrap gap-1">
+          {vocabularyViews.map(({ id, label }) => (
+            <Button key={id} type="button" size="sm" variant={view === id ? "secondary" : "ghost"} aria-pressed={view === id} onClick={() => setView(id)}>
+              {label}
+            </Button>
+          ))}
+        </div>
+        <div className="flex items-center gap-2">
+          {selected.size > 0 && (
+            <Button type="button" variant="ghost" size="sm" onClick={() => setDraft(new Set())}>Clear selection</Button>
+          )}
+          <Button type="button" size="sm" disabled={!ready || selected.size === 0} onClick={() => {
+            api.selectItems([...selected]);
+            onPractice();
+          }}>
+            Practice selected{selected.size > 0 && ` (${selected.size})`}
+          </Button>
+        </div>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {reorder ? "Drag a row or use its arrows to change the practice order." : "Check entries to build a quick set. Switch to Deck order to reorder them."}
+      </p>
+      <div className="overflow-hidden rounded-xl border bg-card">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-muted/50">
+            <tr>
+              <th scope="col" className="px-2 py-2"><span className="sr-only">Select</span></th>
+              <th scope="col" className="px-2 py-2">#</th>
+              <th scope="col" className="px-2 py-2">German</th>
+              <th scope="col" className="px-2 py-2">
+                <div className="flex items-center gap-1">
+                  English
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Show English translations"
+                    aria-pressed={showEnglish}
+                    title={showEnglish ? "Hide English translations" : "Show English translations"}
+                    onClick={() => setShowEnglish((visible) => !visible)}
+                  >
+                    {showEnglish ? <Eye aria-hidden /> : <EyeOff aria-hidden />}
+                  </Button>
+                </div>
+              </th>
+              {reorder && <th scope="col" className="px-2 py-2"><span className="sr-only">Reorder</span></th>}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ item, index }, rowIndex) => {
+              const { german, english } = item.fields;
+              const previous = deck.items[index - 1];
+              const next = deck.items[index + 1];
+              const mastery = progress && deckItemsMastery(progress, [item.id]);
+              const known = mastery && mastery.mastered === mastery.total;
+              const groupStart = view === "all" && (rowIndex === 0 || rowIndex === words.length);
+              return (
+                <Fragment key={item.id}>
+                  {groupStart && (
+                    <tr className="border-t bg-muted/30">
+                      <th colSpan={4} className="px-2 py-2 text-sm font-semibold">{item.kind === "word" ? "Words" : "Phrases"}</th>
+                    </tr>
+                  )}
+                  <tr
+                    className={cn("border-t", (targetId === item.id || selected.has(item.id)) && "bg-accent")}
+                    onDragOver={(event) => {
+                      if (!draggedId) return;
+                      event.preventDefault();
+                      event.dataTransfer.dropEffect = "move";
+                      setTargetId(item.id);
+                    }}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      if (draggedId) api.moveItem(draggedId, item.id);
+                      clearDrag();
+                    }}
+                  >
+                    <td className="px-2 py-2">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${german}`}
+                        checked={selected.has(item.id)}
+                        disabled={!ready}
+                        className="size-4 align-middle accent-primary"
+                        onChange={(event) => {
+                          const checked = new Set(selected);
+                          if (event.target.checked) checked.add(item.id);
+                          else checked.delete(item.id);
+                          setDraft(checked);
+                        }}
+                      />
+                    </td>
+                    <td className="px-2 py-2 tabular-nums text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        {reorder && <span
+                          draggable={ready}
+                          className="hidden cursor-grab sm:inline-flex"
+                          onDragStart={(event) => {
+                            event.dataTransfer.effectAllowed = "move";
+                            event.dataTransfer.setData("text/plain", item.id);
+                            setDraggedId(item.id);
+                          }}
+                          onDragEnd={clearDrag}
+                        >
+                          <GripVertical aria-hidden className="size-4" />
+                        </span>}
+                        {index + 1}
+                      </span>
+                    </td>
+                    <td lang="de" className="px-2 py-2 font-medium">
+                      <div className="flex items-center gap-1">
+                        <span>{german}</span>
+                        {german && <DeckPronunciation text={german} compact />}
+                      </div>
+                      {known && <span lang="en" className="block text-xs text-green-700 dark:text-green-400">Known</span>}
+                    </td>
+                    <td className="group/translation px-2 py-2 text-muted-foreground">
+                      {showEnglish ? english : (
+                        <button
+                          type="button"
+                          className="group/reveal relative block w-full rounded-sm text-left focus-visible:ring-2 focus-visible:ring-ring"
+                          aria-label={`English translation for ${german}: ${english}`}
+                        >
+                          <span className="opacity-0 group-hover/translation:opacity-100 group-focus-visible/reveal:opacity-100 group-active/reveal:opacity-100">
+                            {english}
+                          </span>
+                          <span
+                            aria-hidden
+                            className="pointer-events-none absolute inset-y-0 left-0 flex items-center group-hover/translation:opacity-0 group-focus-visible/reveal:opacity-0 group-active/reveal:opacity-0"
+                          >
+                            <EyeOff className="size-4" />
+                          </span>
+                        </button>
+                      )}
+                    </td>
+                    {reorder && <td className="px-1 py-2">
+                      <div className="flex justify-end">
+                        <Button size="icon-sm" variant="ghost" aria-label={`Move ${german} up`} disabled={!ready || !previous} onClick={() => previous && api.moveItem(item.id, previous.id)}>
+                          <ArrowUp />
+                        </Button>
+                        <Button size="icon-sm" variant="ghost" aria-label={`Move ${german} down`} disabled={!ready || !next} onClick={() => next && api.moveItem(item.id, next.id)}>
+                          <ArrowDown />
+                        </Button>
+                      </div>
+                    </td>}
+                  </tr>
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

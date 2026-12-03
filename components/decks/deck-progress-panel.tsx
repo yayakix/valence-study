@@ -41,7 +41,7 @@ export function DeckProgressPanel({ api }: { api: DeckApi }) {
       <MasteryBar mastery={mastery} className="h-2.5" />
       <ul className="divide-y rounded-xl border bg-card">
         {sections.map((section) => {
-          const current = range?.start === section.range.start && range?.end === section.range.end;
+          const current = !api.progress?.selectedItemIds && range?.start === section.range.start && range?.end === section.range.end;
           return (
             <li key={section.id} className="flex items-center gap-3 px-3 py-2.5">
               <span className={cn("w-16 shrink-0 text-sm font-medium", current && "text-primary")}>{section.title}</span>

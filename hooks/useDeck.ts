@@ -5,7 +5,7 @@ import { useStore } from "zustand";
 import { deckController } from "@/controllers";
 import type { DeckStartRequest } from "@/controllers/deck.controller";
 import { getDeck } from "@/data/decks";
-import { buildDeckCard, deckSections } from "@/domain/decks/deck.service";
+import { buildDeckCard, deckSections, deckWithItemOrder } from "@/domain/decks/deck.service";
 import {
   countDeckDue,
   deckItemsMastery,
@@ -21,11 +21,13 @@ import { deckStore, IDLE_DECK } from "@/stores/deck.store";
 import { refreshNow, useNow } from "./useNow";
 
 export function useDeck(deckId: string) {
-  const deck = getDeck(deckId);
-  if (!deck) throw new Error(`Unknown deck: ${deckId}`);
+  const definition = getDeck(deckId);
+  if (!definition) throw new Error(`Unknown deck: ${deckId}`);
   const state = useStore(deckStore, (s) => s.decks[deckId] ?? IDLE_DECK);
   const now = useNow();
   const { progress } = state;
+  const itemOrder = progress?.itemOrder;
+  const deck = useMemo(() => deckWithItemOrder(definition, itemOrder), [definition, itemOrder]);
 
   useEffect(() => {
     void deckController.hydrate(deckId);
@@ -79,14 +81,18 @@ export function useDeck(deckId: string) {
     progress,
     sections,
     mastery: progress ? deckMastery(deck, progress) : null,
-    dueCount: progress && now ? countDeckDue(deck, progress, now) : 0,
+    dueCount: progress && now ? countDeckDue(definition, progress, now) : 0,
     range: progress?.range ?? null,
-    rangeLabel: rangeLabel(deck, progress?.range ?? null),
+    rangeLabel: progress?.selectedItemIds
+      ? `Quick set · ${progress.selectedItemIds.length} selected`
+      : rangeLabel(deck, progress?.range ?? null),
     active,
     lastSummary: state.lastSummary,
     start: (request: DeckStartRequest) => deckController.startSession(deckId, request),
     startRound,
+    selectItems: (ids: readonly string[]) => deckController.selectItems(deckId, ids),
     setRange: (range: DeckRange | null) => deckController.setRange(deckId, range),
+    moveItem: (itemId: string, targetId: string) => deckController.moveItem(deckId, itemId, targetId),
     reveal: () => deckController.reveal(deckId),
     rate,
     end: () => deckController.endSession(deckId),

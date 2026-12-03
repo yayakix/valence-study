@@ -14,7 +14,10 @@ export interface DeckPrompt {
   question: string;
 }
 
+export type DeckItemKind = "word" | "phrase";
+
 export interface DeckItem {
+  kind?: DeckItemKind;
   /** Stable id used in card ids; must not contain ":". */
   id: string;
   fields: Record<string, string>;
@@ -35,6 +38,7 @@ export interface Deck {
   detailField?: string;
   items: readonly DeckItem[];
   sectionSize: number;
+  reorderable?: boolean;
 }
 
 export interface DeckRange {
@@ -64,6 +68,8 @@ export interface DeckProgress {
   promptIds: string[];
   /** Inclusive item positions (0-based) to practice; null means the whole deck. */
   range: DeckRange | null;
+  itemOrder?: string[];
+  selectedItemIds?: string[];
   activeSession: DeckSession | null;
   sessionHistory: DeckSessionSummary[];
   updatedAt: number;
