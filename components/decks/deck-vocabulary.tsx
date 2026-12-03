@@ -20,15 +20,18 @@ type VocabularyView = DeckItemKind | "all" | "deck";
 
 export function DeckVocabulary({ api, onPractice }: { api: ReturnType<typeof useDeck>; onPractice: () => void }) {
   const { deck, progress, ready } = api;
-  const [showEnglish, setShowEnglish] = useState(false);
+  const [fieldVisibility, setFieldVisibility] = useState<Record<string, boolean>>({});
+  const showsField = (field: (typeof deck.fields)[number]) =>
+    fieldVisibility[field.id] ?? field.vocabularyVisibility !== "hidden";
+  const hasKinds = deck.items.some(({ kind }) => kind === "word") && deck.items.some(({ kind }) => kind === "phrase");
   const [view, setView] = useState<VocabularyView>("all");
   const [draft, setDraft] = useState<Set<string> | null>(null);
   const selected = draft ?? new Set(progress?.selectedItemIds);
-  const reorder = view === "deck";
+  const reorder = !hasKinds || view === "deck";
   const numbered = deck.items.map((item, index) => ({ item, index }));
   const words = numbered.filter(({ item }) => item.kind === "word");
   const phrases = numbered.filter(({ item }) => item.kind !== "word");
-  const rows = view === "all" ? [...words, ...phrases] : view === "word" ? words : view === "phrase" ? phrases : numbered;
+  const rows = reorder ? numbered : view === "all" ? [...words, ...phrases] : view === "word" ? words : phrases;
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [targetId, setTargetId] = useState<string | null>(null);
 
@@ -59,13 +62,13 @@ export function DeckVocabulary({ api, onPractice }: { api: ReturnType<typeof use
         <Button type="submit" disabled={!ready}>Practice range</Button>
       </form>
       <div className="sticky top-[57px] z-10 flex flex-wrap items-center justify-between gap-2 border-b bg-background py-2">
-        <div role="group" aria-label="Vocabulary view" className="flex flex-wrap gap-1">
+        {hasKinds && <div role="group" aria-label="Vocabulary view" className="flex flex-wrap gap-1">
           {vocabularyViews.map(({ id, label }) => (
             <Button key={id} type="button" size="sm" variant={view === id ? "secondary" : "ghost"} aria-pressed={view === id} onClick={() => setView(id)}>
               {label}
             </Button>
           ))}
-        </div>
+        </div>}
         <div className="flex items-center gap-2">
           {selected.size > 0 && (
             <Button type="button" variant="ghost" size="sm" onClick={() => setDraft(new Set())}>Clear selection</Button>
@@ -87,39 +90,43 @@ export function DeckVocabulary({ api, onPractice }: { api: ReturnType<typeof use
             <tr>
               <th scope="col" className="px-2 py-2"><span className="sr-only">Select</span></th>
               <th scope="col" className="px-2 py-2">#</th>
-              <th scope="col" className="px-2 py-2">German</th>
-              <th scope="col" className="px-2 py-2">
-                <div className="flex items-center gap-1">
-                  English
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Show English translations"
-                    aria-pressed={showEnglish}
-                    title={showEnglish ? "Hide English translations" : "Show English translations"}
-                    onClick={() => setShowEnglish((visible) => !visible)}
-                  >
-                    {showEnglish ? <Eye aria-hidden /> : <EyeOff aria-hidden />}
-                  </Button>
-                </div>
-              </th>
+              {deck.fields.map((field) => (
+                <th key={field.id} scope="col" className="px-2 py-2">
+                  <div className="flex items-center gap-1">
+                    {field.label}
+                    {field.vocabularyVisibility && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Show ${field.label}`}
+                        aria-pressed={showsField(field)}
+                        title={`${showsField(field) ? "Hide" : "Show"} ${field.label}`}
+                        onClick={() => setFieldVisibility({ ...fieldVisibility, [field.id]: !showsField(field) })}
+                      >
+                        {showsField(field) ? <Eye aria-hidden /> : <EyeOff aria-hidden />}
+                      </Button>
+                    )}
+                  </div>
+                </th>
+              ))}
               {reorder && <th scope="col" className="px-2 py-2"><span className="sr-only">Reorder</span></th>}
             </tr>
           </thead>
           <tbody>
             {rows.map(({ item, index }, rowIndex) => {
-              const { german, english } = item.fields;
+              const firstField = deck.fields[0];
+              const itemLabel = firstField ? item.fields[firstField.id] : item.id;
               const previous = deck.items[index - 1];
               const next = deck.items[index + 1];
               const mastery = progress && deckItemsMastery(progress, [item.id]);
               const known = mastery && mastery.mastered === mastery.total;
-              const groupStart = view === "all" && (rowIndex === 0 || rowIndex === words.length);
+              const groupStart = !reorder && view === "all" && (rowIndex === 0 || rowIndex === words.length);
               return (
                 <Fragment key={item.id}>
                   {groupStart && (
                     <tr className="border-t bg-muted/30">
-                      <th colSpan={4} className="px-2 py-2 text-sm font-semibold">{item.kind === "word" ? "Words" : "Phrases"}</th>
+                      <th colSpan={deck.fields.length + 2} className="px-2 py-2 text-sm font-semibold">{item.kind === "word" ? "Words" : "Phrases"}</th>
                     </tr>
                   )}
                   <tr
@@ -139,7 +146,7 @@ export function DeckVocabulary({ api, onPractice }: { api: ReturnType<typeof use
                     <td className="px-2 py-2">
                       <input
                         type="checkbox"
-                        aria-label={`Select ${german}`}
+                        aria-label={`Select ${itemLabel}`}
                         checked={selected.has(item.id)}
                         disabled={!ready}
                         className="size-4 align-middle accent-primary"
@@ -168,38 +175,43 @@ export function DeckVocabulary({ api, onPractice }: { api: ReturnType<typeof use
                         {index + 1}
                       </span>
                     </td>
-                    <td lang="de" className="px-2 py-2 font-medium">
-                      <div className="flex items-center gap-1">
-                        <span>{german}</span>
-                        {german && <DeckPronunciation text={german} compact />}
-                      </div>
-                      {known && <span lang="en" className="block text-xs text-green-700 dark:text-green-400">Known</span>}
-                    </td>
-                    <td className="group/translation px-2 py-2 text-muted-foreground">
-                      {showEnglish ? english : (
-                        <button
-                          type="button"
-                          className="group/reveal relative block w-full rounded-sm text-left focus-visible:ring-2 focus-visible:ring-ring"
-                          aria-label={`English translation for ${german}: ${english}`}
-                        >
-                          <span className="opacity-0 group-hover/translation:opacity-100 group-focus-visible/reveal:opacity-100 group-active/reveal:opacity-100">
-                            {english}
-                          </span>
-                          <span
-                            aria-hidden
-                            className="pointer-events-none absolute inset-y-0 left-0 flex items-center group-hover/translation:opacity-0 group-focus-visible/reveal:opacity-0 group-active/reveal:opacity-0"
-                          >
-                            <EyeOff className="size-4" />
-                          </span>
-                        </button>
-                      )}
-                    </td>
+                    {deck.fields.map((field, fieldIndex) => {
+                      const value = item.fields[field.id];
+                      const visible = showsField(field);
+                      return (
+                        <td key={field.id} className={cn("group/translation px-2 py-2", fieldIndex === 0 ? "font-medium" : "text-muted-foreground")}>
+                          {visible ? (
+                            <div className="flex items-center gap-1">
+                              <span lang={field.speechLanguage}>{value}</span>
+                              {value && field.speechLanguage && <DeckPronunciation text={value} language={field.speechLanguage} compact />}
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              className="group/reveal relative block w-full rounded-sm text-left focus-visible:ring-2 focus-visible:ring-ring"
+                              aria-label={`${field.label} for ${itemLabel}: ${value}`}
+                            >
+                              <span lang={field.speechLanguage} className="opacity-0 group-hover/translation:opacity-100 group-focus-visible/reveal:opacity-100 group-active/reveal:opacity-100">
+                                {value}
+                              </span>
+                              <span
+                                aria-hidden
+                                className="pointer-events-none absolute inset-y-0 left-0 flex items-center group-hover/translation:opacity-0 group-focus-visible/reveal:opacity-0 group-active/reveal:opacity-0"
+                              >
+                                <EyeOff className="size-4" />
+                              </span>
+                            </button>
+                          )}
+                          {fieldIndex === 0 && known && <span className="block text-xs text-success">Known</span>}
+                        </td>
+                      );
+                    })}
                     {reorder && <td className="px-1 py-2">
                       <div className="flex justify-end">
-                        <Button size="icon-sm" variant="ghost" aria-label={`Move ${german} up`} disabled={!ready || !previous} onClick={() => previous && api.moveItem(item.id, previous.id)}>
+                        <Button size="icon-sm" variant="ghost" aria-label={`Move ${itemLabel} up`} disabled={!ready || !previous} onClick={() => previous && api.moveItem(item.id, previous.id)}>
                           <ArrowUp />
                         </Button>
-                        <Button size="icon-sm" variant="ghost" aria-label={`Move ${german} down`} disabled={!ready || !next} onClick={() => next && api.moveItem(item.id, next.id)}>
+                        <Button size="icon-sm" variant="ghost" aria-label={`Move ${itemLabel} down`} disabled={!ready || !next} onClick={() => next && api.moveItem(item.id, next.id)}>
                           <ArrowDown />
                         </Button>
                       </div>

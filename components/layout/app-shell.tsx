@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BarChart3, Grid3x3, Hash, Layers, Library } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ThemeSelect } from "./theme-select";
 
 const NAV = [
   { href: "/", label: "Topics", icon: Library },
@@ -36,22 +37,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
             <span>Valence</span>
           </Link>
-          <nav aria-label="Main" className="hidden items-center gap-1 sm:flex">
-            {NAV.map(({ href, label, icon: Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                aria-current={isActive(pathname, href) ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-                  isActive(pathname, href) && "bg-accent text-foreground",
-                )}
-              >
-                <Icon className="size-4" />
-                <span className="max-md:sr-only">{label}</span>
-              </Link>
-            ))}
-          </nav>
+          <div className="flex items-center gap-3">
+            <nav aria-label="Main" className="hidden items-center gap-1 sm:flex">
+              {NAV.map(({ href, label, icon: Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={isActive(pathname, href) ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                    isActive(pathname, href) && "bg-accent text-foreground",
+                  )}
+                >
+                  <Icon className="size-4" />
+                  <span className="max-md:sr-only">{label}</span>
+                </Link>
+              ))}
+            </nav>
+            <ThemeSelect />
+          </div>
         </div>
       </header>
 

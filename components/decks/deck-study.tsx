@@ -77,7 +77,7 @@ export function DeckStudy({ deckId }: { deckId: string }) {
   );
 
   return (
-    <Tabs value={tab} onValueChange={setTab} className="gap-5">
+    <Tabs value={tab} onValueChange={setTab} className="w-full min-w-0 flex-col gap-5">
       <TabsList aria-label="Study views">
         <TabsTrigger value="flashcards" className="px-3">Flashcards</TabsTrigger>
         <TabsTrigger value="vocabulary" className="px-3">Vocabulary</TabsTrigger>

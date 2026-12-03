@@ -5,10 +5,10 @@ import { RECALL_RATINGS, type RecallRating } from "@/domain/study/types";
 import { cn } from "@/lib/utils";
 
 const META: Record<RecallRating, { label: string; className: string }> = {
-  again: { label: "Again", className: "border-rose-200 bg-rose-50 text-rose-900 hover:bg-rose-100" },
-  hard: { label: "Hard", className: "border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100" },
-  good: { label: "Good", className: "border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100" },
-  easy: { label: "Easy", className: "border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100" },
+  again: { label: "Again", className: "border-rose-200 bg-rose-50 text-rose-900 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-100 dark:hover:bg-rose-900" },
+  hard: { label: "Hard", className: "border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100 dark:hover:bg-amber-900" },
+  good: { label: "Good", className: "border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100 dark:hover:bg-emerald-900" },
+  easy: { label: "Easy", className: "border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-100 dark:hover:bg-sky-900" },
 };
 
 export function RatingButtons({

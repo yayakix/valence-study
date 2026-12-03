@@ -54,53 +54,20 @@ async function TopicContent({ params }: { params: PageProps<"/topics/[deck]">["p
 
       <DeckStudy deckId={deck.id} />
 
-      {!deck.reorderable && <section aria-labelledby="chart" className="mt-12">
-        <h2 id="chart" className="mb-3 text-lg font-semibold">
-          {deck.shortTitle} chart
-        </h2>
-        <div className="overflow-x-auto rounded-xl border">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-left">
-              <tr>
-                {deck.fields.map((field) => (
-                  <th key={field.id} scope="col" className="px-3 py-2 font-medium">
-                    {field.label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {deck.items.map((item) => (
-                <tr key={item.id} className="border-t">
-                  {deck.fields.map((field, index) => (
-                    <td key={field.id} className={index === 0 ? "px-3 py-2 font-semibold" : "px-3 py-2"}>
-                      {item.fields[field.id]}
-                    </td>
-                  ))}
-                </tr>
+      <section aria-labelledby="deck-examples" className="mt-12 space-y-3">
+        <h2 id="deck-examples" className="text-lg font-semibold">{deck.shortTitle} examples</h2>
+        <ul className="grid gap-2 text-sm sm:grid-cols-3">
+          {deck.items.slice(0, 3).map((item) => (
+            <li key={item.id} className="rounded-lg border bg-card p-3">
+              {deck.fields.map((field, index) => (
+                <span key={field.id} lang={field.speechLanguage} className={index === 0 ? "block font-medium" : "block text-muted-foreground"}>
+                  {item.fields[field.id]}
+                </span>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </section>}
-
-      {deck.id === "beginner-german" && (
-        <section aria-labelledby="german-vocabulary" className="mt-12 space-y-3">
-          <h2 id="german-vocabulary" className="text-lg font-semibold">German vocabulary to practice</h2>
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            Start with greetings and introductions. Read each German phrase aloud, then try saying it from its English
-            meaning. Use the Vocabulary tab to hear a phrase or select a few entries for a quick practice set.
-          </p>
-          <dl className="grid gap-2 text-sm sm:grid-cols-3">
-            {deck.items.slice(0, 3).map(({ id, fields }) => (
-              <div key={id} className="rounded-lg border bg-card p-3">
-                <dt lang="de" className="font-medium">{fields.german}</dt>
-                <dd className="mt-1 text-muted-foreground">{fields.english}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <nav aria-labelledby="more-topics" className="mt-12">
         <h2 id="more-topics" className="mb-3 text-lg font-semibold">

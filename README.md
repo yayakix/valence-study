@@ -37,6 +37,12 @@ npm run dev          # http://127.0.0.1:4610
 | `npm run test:e2e` | Playwright on a desktop Chrome and a Pixel 7 profile. Run `npx playwright install chromium` once first. |
 | `npm run check` | Typecheck, lint, and unit tests together |
 
+## Shared deck UI and theme
+
+New topics register a deck in `data/decks/`. The shared deck page uses its fields, prompt labels, and item categories for Flashcards and Vocabulary. A field can opt into pronunciation with `speechLanguage` and a vocabulary eye toggle with `vocabularyVisibility`.
+
+The header theme selector saves System, Light, or Dark for the browser. Use the shared components in `components/ui/` and the semantic colors in `app/globals.css` for new screens so they follow that preference.
+
 ## Architecture
 
 Features follow **Data / Store → Hook → Service / Controller → View**:
