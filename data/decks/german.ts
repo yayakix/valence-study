@@ -115,6 +115,40 @@ const LESSON_7: readonly GermanEntry[] = [
   ["at-someones-place", "bei", "at (someone’s place)", "word"],
 ];
 
+const FOLLOW_UP: readonly GermanEntry[] = [
+  ["pardon-repeat", "Wie bitte?", "Pardon? / Could you repeat that?", "phrase", "Conversation basics"],
+  ["a-beer", "ein Bier", "a beer", "phrase", "Food and plans"],
+  ["two-beers", "zwei Bier", "two beers (when ordering)", "phrase", "Food and plans"],
+  ["you-too-formal", "Sie auch?", "You too? (formal)", "phrase", "Conversation basics"],
+  ["you-too-informal", "Du auch?", "You too? (informal)", "phrase", "Conversation basics"],
+  ["also-want-mineral-water-and-beer", "Ich möchte auch Mineralwasser und Bier.", "I would also like mineral water and beer.", "phrase", "Food and plans"],
+  ["two-beers-please", "Zwei Bier, bitte.", "Two beers, please.", "phrase", "Food and plans"],
+  ["do", "machen", "to do / to make", "word", "Conversation basics"],
+  ["what-to-do", "Was möchtest du machen?", "What would you like to do? (informal)", "phrase", "Food and plans"],
+  ["what-to-do-now", "Was möchtest du jetzt machen?", "What would you like to do now? (informal)", "phrase", "Food and plans"],
+  ["hotel", "das Hotel", "the hotel", "word", "Places and directions"],
+  ["buy", "kaufen", "to buy", "word", "Food and plans"],
+  ["buy-something", "etwas kaufen", "to buy something", "phrase", "Food and plans"],
+  ["want-to-buy-something", "Ich möchte etwas kaufen.", "I would like to buy something.", "phrase", "Food and plans"],
+  ["what-to-buy", "Was möchtest du kaufen?", "What would you like to buy? (informal)", "phrase", "Food and plans"],
+  ["buy-at-market-square", "Ich möchte am Marktplatz etwas kaufen.", "I would like to buy something at the market square.", "phrase", "Food and plans"],
+  ["with-whom", "Mit wem?", "With whom? / Who with?", "phrase", "Conversation basics"],
+  ["whom", "wem", "whom (dative)", "word", "Conversation basics"],
+  ["with", "mit", "with", "word", "Conversation basics"],
+  ["with-you", "mit dir", "with you (informal)", "phrase", "Conversation basics"],
+  ["with-me", "mit mir", "with me", "phrase", "Conversation basics"],
+  ["strudel", "der Strudel", "the strudel (pastry)", "word", "Food and plans"],
+  ["hi", "Hallo!", "Hi! / Hello! (casual)", "word", "Greetings and introductions"],
+  ["how-are-you-informal", "Wie geht es dir?", "How are you? (informal)", "phrase", "Greetings and introductions"],
+  ["im-fine", "Es geht mir gut.", "I’m doing well.", "phrase", "Greetings and introductions"],
+  ["drink-something-with-me", "Möchtest du etwas mit mir trinken?", "Would you like to have something to drink with me? (informal)", "phrase", "Food and plans"],
+  ["i-dont-know-either", "Ich weiß auch nicht.", "I don’t know either.", "phrase", "Conversation basics"],
+  ["offer-mineral-water-too", "Möchtest du auch Mineralwasser trinken?", "Would you like to drink mineral water too? (informal)", "phrase", "Food and plans"],
+  ["want-to-eat-later", "Ich möchte später essen.", "I would like to eat later.", "phrase", "Food and plans"],
+  ["a-bit-later", "Ja, ein bisschen später.", "Yes, a little later.", "phrase", "Food and plans"],
+  ["want-to-eat-with-you", "Und ich möchte mit dir essen.", "And I would like to eat with you. (informal)", "phrase", "Food and plans"],
+];
+
 export const GERMAN_DECK: Deck = {
   id: "beginner-german",
   title: "German 1",
@@ -130,7 +164,7 @@ export const GERMAN_DECK: Deck = {
     { id: "german-to-english", from: "german", to: "english", label: "German → English", shortLabel: "G → E", question: "What does this mean?" },
   ],
   sectionSize: 10,
-  items: [...ENTRIES, ...LESSON_7].map(([id, german, english, kind, category = "Lesson 7"]) => ({
+  items: [...ENTRIES, ...LESSON_7, ...FOLLOW_UP].map(([id, german, english, kind, category = "Lesson 7"]) => ({
     id,
     kind,
     category,
