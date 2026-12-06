@@ -147,6 +147,40 @@ const FOLLOW_UP: readonly GermanEntry[] = [
   ["want-to-eat-later", "Ich möchte später essen.", "I would like to eat later.", "phrase", "Food and plans"],
   ["a-bit-later", "Ja, ein bisschen später.", "Yes, a little later.", "phrase", "Food and plans"],
   ["want-to-eat-with-you", "Und ich möchte mit dir essen.", "And I would like to eat with you. (informal)", "phrase", "Food and plans"],
+  ["want-to-eat-a-bit-later", "Ich möchte ein bisschen später essen.", "I would like to eat a little later.", "phrase", "Food and plans"],
+];
+
+const LESSON_9: readonly GermanEntry[] = [
+  ["tell-me-please", "Sagen Sie mir bitte …", "Please tell me … (formal)", "phrase"],
+  ["tell-me-formal", "Sagen Sie mir …", "Tell me … (formal)", "phrase"],
+  ["tell-me-informal", "Sag mir …", "Tell me … (informal)", "phrase"],
+  ["i-know-where-that-is", "Ich weiß, wo das ist.", "I know where that is.", "phrase"],
+  ["understand-german-formal", "Verstehen Sie Deutsch?", "Do you understand German? (formal)", "phrase"],
+  ["where-is-the-street", "Wo ist die Straße?", "Where is the street?", "phrase"],
+  ["excuse-me-informal", "Entschuldige.", "Excuse me. (informal)", "word"],
+  ["where-is-the-bear-restaurant", "Wo ist das Restaurant zum Bären?", "Where is the restaurant called “To the Bear”?", "phrase"],
+  ["eat-something-too", "Möchtest du auch etwas essen?", "Would you like something to eat too? (informal)", "phrase"],
+  ["no-not-me", "Nein, ich nicht.", "No, not me.", "phrase"],
+  ["nothing", "nichts", "nothing / not anything", "word"],
+  ["want-nothing-to-eat", "Ich möchte nichts essen.", "I wouldn’t like to eat anything.", "phrase"],
+  ["want-nothing-to-eat-now", "Ich möchte jetzt nichts essen.", "I wouldn’t like to eat anything now.", "phrase"],
+  ["dont-want-to-eat-now", "Ich möchte jetzt nicht essen.", "I don’t want to eat now.", "phrase"],
+  ["and-when", "Und wann?", "And when?", "phrase"],
+  ["buy-wine-with-you", "Ich möchte mit dir Wein kaufen.", "I would like to buy wine with you. (informal)", "phrase"],
+  ["bratwurst", "die Bratwurst", "the bratwurst", "word"],
+  ["buy-bratwurst-and-strudel-too", "Ich möchte auch Bratwurst und Strudel kaufen.", "I’d like to buy bratwurst and strudel too.", "phrase"],
+  ["drink-something-with-you", "Ich möchte etwas mit dir trinken.", "I’d like to have something to drink with you. (informal)", "phrase"],
+  ["want-a-drink-at-cafe-berlin", "Ich möchte im Café Berlin etwas trinken.", "I’d like to have something to drink at Café Berlin.", "phrase"],
+  ["you-dont-want-to-eat", "Du möchtest nicht essen.", "You don’t want to eat. (informal)", "phrase"],
+  ["but-i", "aber ich …", "but I … / but me …", "phrase"],
+  ["a-little-later", "ein bisschen später", "a little later", "phrase"],
+  ["will-that-work", "Geht das?", "Will that work? / Is that all right?", "phrase"],
+  ["that-works", "Das geht.", "That works.", "phrase"],
+  ["at-what-time", "Um wie viel Uhr?", "At what time?", "phrase"],
+  ["one-oclock", "ein Uhr", "one o’clock", "phrase"],
+  ["at-one-oclock", "um ein Uhr", "at one o’clock", "phrase"],
+  ["what-time-is-it", "Wie viel Uhr ist es?", "What time is it?", "phrase"],
+  ["how-much-time", "Wie viel Zeit?", "How much time?", "phrase"],
 ];
 
 export const GERMAN_DECK: Deck = {
@@ -164,7 +198,12 @@ export const GERMAN_DECK: Deck = {
     { id: "german-to-english", from: "german", to: "english", label: "German → English", shortLabel: "G → E", question: "What does this mean?" },
   ],
   sectionSize: 10,
-  items: [...ENTRIES, ...LESSON_7, ...FOLLOW_UP].map(([id, german, english, kind, category = "Lesson 7"]) => ({
+  items: [
+    ...ENTRIES,
+    ...LESSON_7,
+    ...FOLLOW_UP,
+    ...LESSON_9.map(([id, german, english, kind]): GermanEntry => [id, german, english, kind, "Lesson 9"]),
+  ].map(([id, german, english, kind, category = "Lesson 7"]) => ({
     id,
     kind,
     category,
