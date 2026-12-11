@@ -260,6 +260,31 @@ const BONUS_PACK: readonly GermanEntry[] = [
   ["bonus-how-are-you", "Wie geht’s?", "How are you? (informal)", "phrase"],
 ];
 
+const LESSON_11: readonly GermanEntry[] = [
+  ["it-is-five-oclock-now", "Es ist jetzt fünf Uhr.", "It’s five o’clock now.", "phrase", "Lesson 11"],
+  ["no-i-eat-later", "Nein, ich esse später.", "No, I’ll eat later.", "phrase", "Lesson 11"],
+  ["but-i-drink-wine-now", "Aber ich trinke jetzt Wein.", "But I’m going to drink wine now.", "phrase", "Lesson 11"],
+  ["i-drink-an-apple-spritzer-now", "Ich trinke jetzt eine Apfelschorle.", "I’m going to have an apple spritzer now.", "phrase", "Lesson 11"],
+  ["i-eat-an-apple-strudel", "Ich esse einen Apfelstrudel.", "I’m going to eat an apple strudel.", "phrase", "Lesson 11"],
+  ["it-is-four-oclock", "Es ist vier Uhr.", "It’s four o’clock.", "phrase", "Lesson 11"],
+  ["would-you-like-to-eat-with-me", "Möchtest du mit mir essen?", "Would you like to eat with me? (informal)", "phrase", "Lesson 11"],
+  ["certainly-not-now", "Sicher nicht jetzt.", "Certainly not now.", "phrase", "Lesson 11"],
+  ["listen-and-repeat-formal", "Hören Sie zu und wiederholen Sie.", "Listen and repeat. (formal)", "phrase", "Lesson 11"],
+  ["listen-formal", "Hören Sie zu.", "Listen. (formal)", "phrase", "Lesson 11"],
+  ["to-listen", "zuhören", "to listen / to pay attention", "word", "Lesson 11"],
+  ["to-hear", "hören", "to hear", "word", "Lesson 11"],
+  ["repeat-formal", "Wiederholen Sie.", "Repeat. (formal)", "phrase", "Lesson 11"],
+  ["to-repeat", "wiederholen", "to repeat", "word", "Lesson 11"],
+  ["six-oclock", "sechs Uhr", "six o’clock", "phrase", "Lesson 11"],
+  ["seven-oclock", "sieben Uhr", "seven o’clock", "phrase", "Lesson 11"],
+  ["then", "dann", "then / after that", "word", "Lesson 11"],
+  ["so", "also", "so / well (introducing a conclusion or next step)", "word", "Lesson 11"],
+  ["well-then", "Also dann …", "Well then … / All right then …", "phrase", "Lesson 11"],
+  ["well-then-at-eight", "Also dann um acht Uhr?", "All right, then at eight o’clock?", "phrase", "Lesson 11"],
+  ["tonight", "heute Abend", "tonight / this evening", "phrase", "Lesson 11"],
+  ["would-like-to-eat-with-you-tonight", "Ich möchte heute Abend mit dir essen.", "I’d like to eat with you tonight. (informal)", "phrase", "Lesson 11"],
+];
+
 export const GERMAN_DECK: Deck = {
   id: "beginner-german",
   title: "German 1",
@@ -282,6 +307,7 @@ export const GERMAN_DECK: Deck = {
     ...LESSON_9.map(([id, german, english, kind]): GermanEntry => [id, german, english, kind, "Lesson 9"]),
     ...LESSON_10,
     ...BONUS_PACK.map(([id, german, english, kind]): GermanEntry => [id, german, english, kind, "Bonus Pack"]),
+    ...LESSON_11,
   ].map(([id, german, english, kind, category = "Lesson 7"]) => ({
     id,
     kind,
